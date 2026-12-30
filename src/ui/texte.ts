@@ -22,6 +22,13 @@ export const HINWEISE: Record<string, string> = {
   gegenstrom: 'Gegen den Strom: Spring früher ab!',
   wandsprung: 'An der Wand tippen: Ronja stösst sich ab!',
   schneeball: 'Ein Schneeball! Nicht stehen bleiben!',
+  schlitten: 'Auf den Schlitten! Er rammt alles weg.',
+  leine: 'Spring auf die Wäscheleine, sie federt!',
+  leineHoch: 'Tippe, wenn die Leine tief hängt: Hui!',
+  seerose: 'Seerosen sinken: Spring rasch weiter!',
+  leuchten: 'Glühwürmchen! Jetzt tragen dich die Äste.',
+  sprenger: 'Der Rasensprenger hebt dich hoch!',
+  verfolger: 'Der Riesentumbler! Nicht stehen bleiben!',
   blase: 'Die Rettungsblase hilft dir bis zum nächsten Menschen!',
 }
 
@@ -59,6 +66,11 @@ export const MENUE = {
     bach: { name: 'Bach', im: 'am Bach' },
     dorf: { name: 'Dorf', im: 'im Dorf' },
     berge: { name: 'Berge', im: 'in den Bergen' },
+    berge_abend: { name: 'Berge im Abendrot', im: 'in den Bergen im Abendrot' },
+    dorf_nacht: { name: 'Dorf bei Nacht', im: 'im Dorf bei Nacht' },
+    bach_gewitter: { name: 'Bach im Gewitter', im: 'am Bach im Gewitter' },
+    wald_nacht: { name: 'Nachtwald', im: 'im Nachtwald' },
+    garten_morgen: { name: 'Garten am Morgen', im: 'im Garten am Morgen' },
   },
 
   /** Drei Bilder am Anfang, eines am Schluss. */
@@ -75,6 +87,11 @@ export const MENUE = {
     3: 'Platsch! Yuki bringt die Schwimmweste: «Lauf mit der Strömung!»',
     4: 'Über die Dächer! Tschiggi zeigt, wie man von Wand zu Wand springt.',
     5: 'Fast eingeholt! Ivy ruft: «Lauf, der Schneeball kommt!»',
+    6: 'Es wird Abend, ab nach Hause! Ivy schiebt den Schlitten an: «Halt dich fest!»',
+    7: 'Die Geräte schleichen hinterher. Tschiggi zeigt auf die Wäscheleinen: «Die federn!»',
+    8: 'Es blitzt! Yuki hüpft voraus: «Schnell, die Seerosen sinken!»',
+    9: 'Stockdunkel! Gaius flüstert: «Die Glühwürmchen zeigen dir den Weg.»',
+    10: 'Die Sonne geht auf! Hera ruft: «Durch den Rasensprenger, gleich bist du daheim!»',
   },
   bildNr: (n: number, von: number) => `Bild ${n} von ${von}`,
 

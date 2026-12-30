@@ -10,6 +10,7 @@ import {
   TICK_MS,
 } from './constants'
 import {
+  begegne,
   bewegeObjekte,
   neueObjekte,
   neuerFlug,
@@ -74,7 +75,19 @@ export function createSim(level: LevelDef): SimState {
     patzer: 0,
     blase: false,
     rettungStill: 0,
+    schlittenBis: 0,
+    leineRest: 0,
+    leineHoch: false,
+    leuchten: 0,
   }
+}
+
+/** Mensch und Neustart: Schlitten, Leine und Glühwürmchen sind vorbei. */
+function ohneHeimweg(n: SimState): void {
+  n.schlittenBis = 0
+  n.leineRest = 0
+  n.leineHoch = false
+  n.leuchten = 0
 }
 
 /** Zurück an den letzten Checkpoint. Hinweise danach kommen wieder, sonst fehlt die Hilfe beim zweiten Versuch. */
@@ -103,6 +116,7 @@ function zumCheckpoint(n: SimState, level: LevelDef): void {
   n.schub = 1
   n.wurfX = 0
   n.wuerfe = 0
+  ohneHeimweg(n)
   n.hintsDone = n.hintsDone.filter((i) => level.hints[i]!.fromX <= ort.x)
 }
 
@@ -173,6 +187,7 @@ export function step(s: SimState, level: LevelDef, input: Input): SimState {
 
   n.timeMs += TICK_MS
   if (n.rettungStill > 0) n.rettungStill--
+  if (n.leuchten > 0) n.leuchten--
   n.entities = bewegeObjekte(s.entities, level, s.player.x, n.events)
   const segelt = bewegeRonja(n, s, level, input, hatGewartet)
 
@@ -188,6 +203,7 @@ export function step(s: SimState, level: LevelDef, input: Input): SimState {
     neuerFlug(n)
     nachRechts(n)
     n.schub = 1
+    ohneHeimweg(n)
     n.coyote = COYOTE_TICKS
     n.buffer = 0
     zeige(n, 'schmusen')
@@ -211,6 +227,7 @@ export function step(s: SimState, level: LevelDef, input: Input): SimState {
     zeige(n, laufAnim(n, wirbelt, getroffen, segelt))
     if (s.player.invulnerable > 0) p.invulnerable--
     if (n.spinTicks > 0) n.spinTicks--
+    begegne(n)
   }
 
   if (n.hearts <= 0) {

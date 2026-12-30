@@ -37,7 +37,16 @@ import {
   SCHNEEBALL_TEMPO,
   SCHNEEBALL_WEG,
   SEGEL_TICKS,
+  SCHLITTEN_WEG,
+  SEEROSE_SINKT,
+  SEEROSE_STEIGT,
+  SEEROSE_TIEF,
   SIZE,
+  SPRENGER_AN,
+  SPRENGER_AUS,
+  SPRENGER_WARNUNG,
+  LEINE_TICKS,
+  LEUCHTEN_TICKS,
   TILE,
   TUMBLER_VX,
   TUMBLER_WECKT,
@@ -90,7 +99,10 @@ export const neueObjekte = (level: LevelDef): EntityState[] => level.entities.ma
 /** Nach einem Sturz: Besiegtes und Gesammeltes bleibt weg, der Rest steht wieder am Startplatz. */
 export const zurueckgesetzt = (objekte: readonly EntityState[], level: LevelDef): EntityState[] =>
   objekte.map((e, i) =>
-    !e.alive || e.kind === 'checkpoint' || e.kind === 'ziel' ? e : ruht(level.entities[i]!),
+    // Der Schlitten steht wieder bereit, sonst fehlte er beim zweiten Versuch.
+    (!e.alive && e.kind !== 'schlitten') || e.kind === 'checkpoint' || e.kind === 'ziel'
+      ? e
+      : ruht(level.entities[i]!),
   )
 
 // Gerundete Tabelle, damit jeder Browser exakt gleich rechnet.
@@ -164,6 +176,22 @@ function bewegt(e: EntityState, def: EntityDef, level: LevelDef, ronjaX: number)
       const timer = (e.timer + 1) % PLATTFORM_TAKT
       const x = plattformX(def, timer)
       return { ...e, timer, x, vx: (x - e.x) * HZ }
+    }
+    case 'sprenger': {
+      const timer = (e.timer + 1) % (SPRENGER_AUS + SPRENGER_AN)
+      return {
+        ...e,
+        timer,
+        phase: timer < SPRENGER_AUS - SPRENGER_WARNUNG ? 'ruhe' : timer < SPRENGER_AUS ? 'warnung' : 'aktiv',
+      }
+    }
+    case 'seerose': {
+      // 'aktiv' setzt trittAuf in jedem Tick, in dem Ronja darauf steht.
+      const y =
+        e.phase === 'aktiv'
+          ? Math.min(def.y + SEEROSE_TIEF, e.y + SEEROSE_SINKT)
+          : Math.max(def.y, e.y - SEEROSE_STEIGT)
+      return y === e.y && e.phase === 'ruhe' ? e : { ...e, y, phase: 'ruhe' }
     }
     case 'schneeball':
       return e.phase === 'aktiv' || ronjaX >= e.x + SCHNEEBALL_ABSTAND ? verfolgt(e, def, level) : e
@@ -293,6 +321,38 @@ export function sammle(n: SimState, level: LevelDef): boolean {
   return schmust
 }
 
+/** Trägt dieses Ding Ronja wie ein Brett? Äste nur, solange sie leuchten. */
+export const traegt = (e: EntityState, leuchten: number): boolean =>
+  e.kind === 'plattform' || e.kind === 'seerose' || (e.kind === 'ast' && leuchten > 0)
+
+/** Ronja steht auf Ding i: Eine Seerose sinkt im nächsten Tick. */
+export function trittAuf(n: SimState, i: number): void {
+  if (n.entities[i]!.kind === 'seerose') ersetze(n, i, { phase: 'aktiv' })
+}
+
+/** Schlitten besteigen und verlassen, Glühwürmchen wecken. */
+export function begegne(n: SimState): void {
+  const p = n.player
+  if (n.schlittenBis > 0 && p.onGround && p.x >= n.schlittenBis) {
+    n.schlittenBis = 0
+    n.schub = 1
+    melde(n, 'schlitten_ende')
+  }
+  for (let i = 0; i < n.entities.length; i++) {
+    const e = n.entities[i]!
+    if (!e.alive || (e.kind !== 'schlitten' && e.kind !== 'schwarm')) continue
+    if (!nah(e, p.x, BERUEHRT) || !beruehrt(p, e)) continue
+    if (e.kind === 'schwarm') {
+      if (n.leuchten < LEUCHTEN_TICKS - 40) melde(n, 'leuchten', e.id)
+      n.leuchten = LEUCHTEN_TICKS
+    } else if (n.richtung > 0) {
+      n.schlittenBis = e.x + SCHLITTEN_WEG
+      melde(n, 'schlitten', e.id)
+      ersetze(n, i, { alive: false })
+    }
+  }
+}
+
 /** Höhe für den Abprall: auf die Oberkante, aber nie mit dem Kopf in die Decke. */
 function angehoben(level: LevelDef, x: number, y: number, oben: number): number {
   if (y <= oben) return y
@@ -343,7 +403,8 @@ export function stosse(n: SimState, alt: SimState, level: LevelDef, warUnverwund
   // Stand vor allen Abprallern, damit die Reihenfolge der Objekte egal ist.
   const vorher = { ...p }
   const faellt = p.vy > 0
-  const wirbelt = n.spinTicks > 0
+  // Der Schlitten rammt weg, was ihm im Weg steht.
+  const wirbelt = n.spinTicks > 0 || n.schlittenBis > 0
   // Vor der Bewegung; am Boden zählt nur, wer wirklich von oben kommt.
   const vonOben = (obenVorher: number) =>
     alt.player.y <= obenVorher + (faellt && !vorher.onGround ? VON_OBEN : 0)
@@ -359,6 +420,18 @@ export function stosse(n: SimState, alt: SimState, level: LevelDef, warUnverwund
         n.spinTicks = 0
         nachRechts(n)
         melde(n, 'sofa', e.id)
+      }
+      continue
+    }
+    if (e.kind === 'leine') {
+      const oben = e.y - SIZE.leine[1]
+      if (faellt && beruehrt(vorher, e) && vonOben(oben)) {
+        pralltAb(n, level, oben, 0)
+        n.spinTicks = 0
+        nachRechts(n)
+        n.leineRest = LEINE_TICKS
+        n.leineHoch = false
+        melde(n, 'leine', e.id)
       }
       continue
     }

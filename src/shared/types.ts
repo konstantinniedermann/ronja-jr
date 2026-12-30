@@ -1,15 +1,33 @@
 // Verträge zwischen Simulation, Levels, Darstellung, Menüs und Grafik.
 // Koordinaten: px, y nach unten, Zeile 0 oben. Alle Positionen (auch Ronja) meinen die Mitte der Unterkante.
 
-export type LevelId = 0 | 1 | 2 | 3 | 4 | 5
-export const LETZTES_LEVEL: LevelId = 5
-export type WorldId = 'haus' | 'garten' | 'wald' | 'bach' | 'dorf' | 'berge'
+export type LevelId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+export const LETZTES_LEVEL: LevelId = 10
+/** Hier bekommt Ronja die Decke zurück; danach beginnt der Heimweg. */
+export const DECKEN_LEVEL: LevelId = 5
+export type OrtId = 'haus' | 'garten' | 'wald' | 'bach' | 'dorf' | 'berge'
+/** Der Heimweg führt durch dieselben Orte zu einer anderen Tageszeit, siehe docs/spec.md §14. */
+export type HeimwegId = 'berge_abend' | 'dorf_nacht' | 'bach_gewitter' | 'wald_nacht' | 'garten_morgen'
+export type WorldId = OrtId | HeimwegId
+/** Der Ort ohne Tageszeit */
+export const ortVon = (welt: WorldId): OrtId => welt.split('_')[0] as OrtId
 export type EnemyKind = 'waschmaschine' | 'tumbler' | 'geschirrspueler' | 'backofen'
 export type TileKind = 'leer' | 'boden' | 'einweg' | 'wasser' | 'eis' | 'strom_vor' | 'strom_zurueck'
 /** Was Ronja in einem Level kann, siehe docs/spec.md §13. */
 export type Faehigkeit = 'segeln' | 'wandsprung'
 export type EntityKind =
-  EnemyKind | 'knochen' | 'kissen' | 'checkpoint' | 'ziel' | 'sofa' | 'plattform' | 'wind' | 'schneeball'
+  | EnemyKind
+  | 'knochen'
+  | 'kissen'
+  | 'checkpoint'
+  | 'ziel'
+  | 'sofa'
+  | 'plattform'
+  | 'wind'
+  | 'schneeball'
+  | HeimwegDing
+/** Die Ideen des Heimwegs, siehe docs/spec.md §14. */
+export type HeimwegDing = 'schlitten' | 'leine' | 'seerose' | 'schwarm' | 'ast' | 'sprenger'
 
 export interface EntityDef {
   id: number
@@ -66,6 +84,12 @@ export type SimEvent = {
     | 'schneeball'
     | 'blase'
     | 'gerettet'
+    | 'schlitten'
+    | 'schlitten_ende'
+    | 'leine'
+    | 'leine_hoch'
+    | 'leuchten'
+    | 'sprenger'
   x: number
   y: number
   id?: number
@@ -137,6 +161,14 @@ export interface SimState {
   blase: boolean
   /** So viele Ticks lang meldet eine weitere Rettung nichts. */
   rettungStill: number
+  /** Ort in px, an dem die Schlittenfahrt endet, 0 ohne Schlitten */
+  schlittenBis: number
+  /** So viele Ticks gibt die Wäscheleine noch nach, 0 ohne Leine */
+  leineRest: number
+  /** Auf der Leine rechtzeitig getippt: Es geht hoch hinaus. */
+  leineHoch: boolean
+  /** So viele Ticks tragen die leuchtenden Äste noch. */
+  leuchten: number
 }
 export interface RunResult {
   level: LevelId
@@ -160,6 +192,11 @@ export const GAST: Record<LevelId, string> = {
   3: 'yuki',
   4: 'tschiggi',
   5: 'ivy',
+  6: 'ivy',
+  7: 'tschiggi',
+  8: 'yuki',
+  9: 'gaius',
+  10: 'hera',
 }
 
 // --- Grafik: public/assets/manifest.json -------------------------------------------------------
@@ -229,6 +266,8 @@ export interface Manifest {
   /** Vorschaubild je Welt für die Levelauswahl, 384 × 384 */
   orte: Record<WorldId, string>
   story: [string, string, string, string]
+  /** Schlussbild nach dem Heimweg, 1600 × 900 */
+  heimwegSchluss?: string
   /** Bild vor dem Level, 1600 × 900 */
   kapitel?: Partial<Record<LevelId, string>>
   /** story[3] ohne die Hunde, gleiche Masse */
@@ -237,6 +276,8 @@ export interface Manifest {
   schluss?: SpriteDef
   /** Hintergrund der Levelauswahl, 2048 × 1152. Der Weg führt durch die Orte aus src/ui/screens/levelauswahl.ts. */
   karte?: string
+  /** Dieselbe Landschaft bei Nacht, für den Heimweg */
+  karteNacht?: string
   /** Hintergrund des Titelbilds ohne Ronja, 2048 × 1152 */
   titel?: string
   /** Ronja am Fenster in 512 × 512 fürs Titelbild, gleicher Ausschnitt wie `fenster`; fehlt sie, gilt `fenster` */

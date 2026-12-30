@@ -38,10 +38,16 @@ const OBJEKTE: Readonly<Record<string, EntityKind>> = {
   G: 'geschirrspueler',
   B: 'backofen',
   R: 'schneeball',
+  L: 'schlitten',
+  J: 'leine',
+  P: 'seerose',
+  F: 'schwarm',
+  a: 'ast',
+  Q: 'sprenger',
 }
 
 /**
- * Objekte stehen mittig in ihrer Spalte auf der Unterkante ihrer Zeile. Plattformen liegen mit der Oberkante
+ * Objekte stehen mittig in ihrer Spalte auf der Unterkante ihrer Zeile. Plattformen, Seerosen und Äste liegen mit der Oberkante
  * auf der Oberkante ihrer Zeile, gleich hoch wie eine Kachel in dieser Zeile.
  */
 export function parseLevel(meta: LevelMeta, chunks: string[][]): LevelDef {
@@ -69,7 +75,12 @@ export function parseLevel(meta: LevelMeta, chunks: string[][]): LevelDef {
         const x = (width + c) * TILE + TILE / 2
         const y = (r + 1) * TILE
         if (z === 'S') starts.push({ x, y })
-        if (kind) gefunden.push({ kind, x, y: kind === 'plattform' ? r * TILE + SIZE.plattform[1] : y })
+        if (kind)
+          gefunden.push({
+            kind,
+            x,
+            y: kind === 'plattform' || kind === 'seerose' || kind === 'ast' ? r * TILE + SIZE[kind][1] : y,
+          })
       }
     })
     anfang.push(width)

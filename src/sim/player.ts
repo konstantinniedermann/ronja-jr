@@ -1,6 +1,6 @@
 // Ronjas Bewegung: Springen, Pirouette, Schwerkraft, Gelände. Verändert nur den übergebenen Entwurf.
 import type { EntityState, Input, LevelDef, SimEvent, SimState } from '../shared/types'
-import { beruehrt, fest, kachel, nachRechts, nah, neuerFlug, plattformX } from './entities'
+import { beruehrt, fest, kachel, nachRechts, nah, neuerFlug, plattformX, traegt, trittAuf } from './entities'
 import {
   BUFFER_TICKS,
   COYOTE_EIS,
@@ -10,7 +10,13 @@ import {
   JUMP_CUT_VY,
   JUMP_MIN_HEIGHT,
   JUMP_VY,
+  LEINE_HOCH_VY,
+  LEINE_TIPP,
+  LEINE_VY,
   MAX_FALL,
+  SCHLITTEN_TEMPO,
+  SPRENGER_KRAFT,
+  SPRENGER_VY,
   ROWS,
   SEGEL_FALL,
   SEGEL_TICKS,
@@ -68,7 +74,7 @@ export function untergrund(level: LevelDef, x: number, r: number): Untergrund {
   return u
 }
 
-const ueberPlattform = (x: number, px: number) => Math.abs(x - px) < HALB + SIZE.plattform[0] / 2
+const ueberPlattform = (x: number, e: EntityState, ex = e.x) => Math.abs(x - ex) < HALB + SIZE[e.kind][0] / 2
 
 /** Die Wand, gegen die Ronja läuft, wenn sie sie mindestens mit dem halben Körper berührt. */
 function wandVor(level: LevelDef, { x, y }: Koerper, richtung: 1 | -1): Wand | null {
@@ -136,10 +142,11 @@ function bewege(
     if (u !== 'luft') oben = r * TILE
   }
   for (const i of plattformen) {
-    const y = objekte[i]!.y - SIZE.plattform[1]
+    const e = objekte[i]!
+    const y = e.y - SIZE[e.kind][1]
     if (y >= oben || vorher > y || p.y < y) continue
-    const x = vor === 0 ? objekte[i]!.x : plattformX(level.entities[i]!, objekte[i]!.timer + vor)
-    if (ueberPlattform(p.x, x)) {
+    const x = vor === 0 || e.kind !== 'plattform' ? e.x : plattformX(level.entities[i]!, e.timer + vor)
+    if (ueberPlattform(p.x, e, x)) {
       oben = y
       u = 'fest'
     }
@@ -169,8 +176,8 @@ function landetBald(n: SimState, level: LevelDef, plattformen: readonly number[]
     if (bewege(probe, v, v * DT, level, n.entities, plattformen, i) !== 'luft') return true
     if (probe.vy <= 0) continue
     for (const e of n.entities) {
-      if (e.kind !== 'sofa' || !nah(e, probe.x, SIZE.sofa[0] / 2 + HALB)) continue
-      const oben = e.y - SIZE.sofa[1]
+      if ((e.kind !== 'sofa' && e.kind !== 'leine') || !nah(e, probe.x, SIZE[e.kind][0] / 2 + HALB)) continue
+      const oben = e.y - SIZE[e.kind][1]
       if (vorher <= oben && probe.y > oben) return true
     }
   }
@@ -271,6 +278,31 @@ function segle(n: SimState, level: LevelDef, input: Input, rutscht: boolean): bo
   return true
 }
 
+/** Die Wäscheleine gibt nach und schnellt zurück. Wer dabei tippt, fliegt höher; von selbst geht es normal hoch. */
+function haengeInLeine(n: SimState, input: Input): void {
+  const p = n.player
+  p.vx = 0
+  p.vy = 0
+  if (input.pressed && n.leineRest <= LEINE_TIPP) n.leineHoch = true
+  if (--n.leineRest > 0) return
+  p.vy = n.leineHoch ? LEINE_HOCH_VY : LEINE_VY
+  if (n.leineHoch) melde(n, 'leine_hoch')
+  n.leineHoch = false
+}
+
+/** Der Strahl des Rasensprengers hebt Ronja, auch vom Boden weg. Danach ist die Pirouette wieder frei. */
+function hebeMitWasser(n: SimState): void {
+  const p = n.player
+  if (p.vy <= SPRENGER_VY) return
+  const e = n.entities.find((x) => x.kind === 'sprenger' && x.phase === 'aktiv' && beruehrt(p, x))
+  if (!e) return
+  if (p.vy >= 0) n.events.push({ type: 'sprenger', x: p.x, y: p.y, id: e.id })
+  p.vy = Math.max(p.vy - SPRENGER_KRAFT * DT, SPRENGER_VY)
+  n.ownJump = false
+  n.spinUsed = false
+  n.coyote = 0
+}
+
 /**
  * Eingabe → Schwerkraft → Bewegung. Liefert true, wenn Ronja segelt.
  * `alt` ist der Zustand davor, n.entities ist bereits bewegt.
@@ -283,10 +315,14 @@ export function bewegeRonja(
   hatGewartet: boolean,
 ): boolean {
   const p = n.player
+  if (n.leineRest > 0) {
+    haengeInLeine(n, input)
+    return false
+  }
   const warAmBoden = p.onGround
   const plattformen: number[] = []
   for (let i = 0; i < n.entities.length; i++) {
-    if (n.entities[i]!.kind === 'plattform' && nah(n.entities[i]!, p.x, 300)) plattformen.push(i)
+    if (traegt(n.entities[i]!, n.leuchten) && nah(n.entities[i]!, p.x, 300)) plattformen.push(i)
   }
 
   const kannWand = level.kann.includes('wandsprung')
@@ -298,8 +334,10 @@ export function bewegeRonja(
   if (warAmBoden && untergrund(level, p.x, p.y / TILE) === 'luft') {
     for (const i of plattformen) {
       const davor = alt.entities[i]!
-      if (davor.y - SIZE.plattform[1] === p.y && ueberPlattform(p.x, davor.x)) {
+      if (davor.y - SIZE[davor.kind][1] === p.y && ueberPlattform(p.x, davor)) {
         getragen = n.entities[i]!.x - davor.x
+        // Eine sinkende Seerose nimmt sie mit hinunter.
+        p.y += n.entities[i]!.y - davor.y
         break
       }
     }
@@ -310,12 +348,17 @@ export function bewegeRonja(
   const segelt = segle(n, level, input, rutscht)
   if (!segelt) schwerkraft(p, n.spinTicks > 0 ? SPIN_GRAVITY : 1)
   if (rutscht && p.vy > WAND_FALL) p.vy = WAND_FALL
+  hebeMitWasser(n)
   const v = tempo(n, level)
   const u = bewege(p, v, v * DT + getragen, level, n.entities, plattformen, 0)
 
   if (u !== 'luft') {
     n.coyote = u === 'eis' ? COYOTE_EIS : COYOTE_TICKS
-    n.schub = schubAuf(u)
+    n.schub = n.schlittenBis > 0 ? SCHLITTEN_TEMPO : schubAuf(u)
+    for (const i of plattformen) {
+      const e = n.entities[i]!
+      if (e.y - SIZE[e.kind][1] === p.y && ueberPlattform(p.x, e)) trittAuf(n, i)
+    }
     n.chain = 0
     n.spinTicks = 0
     n.spinUsed = false

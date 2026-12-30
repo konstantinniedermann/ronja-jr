@@ -1,7 +1,7 @@
 // Lösungs-Bot: beweist, dass Levels und Kissen schaffbar sind, und liefert Tastenbänder zum Abspielen.
 // Beam Search über `step`. Ein Band enthält je Tick, ob die Taste gedrückt ist; ein Tipp ist der Wechsel auf true.
 import type { EntityState, Faehigkeit, LevelDef, SimEvent, SimState } from '../shared/types'
-import { DT, GRAVITY, HZ, TILE, WAND_FALL } from './constants'
+import { DT, GRAVITY, HZ, SCHLITTEN_TEMPO, SCHLITTEN_WEG, TILE, WAND_FALL } from './constants'
 import { schubAuf, untergrund } from './player'
 import { continueRun, createSim, step } from './sim'
 
@@ -132,6 +132,9 @@ export function laufzeit(level: LevelDef, a: SimState, b: SimState): number {
     return (((b.player.x - a.player.x) / proTick) * a.richtung) / ((a.schub + b.schub) / 2)
   }
   const [von, bis] = a.player.x < b.player.x ? [a, b] : [b, a]
+  // Auf dem Schlitten gilt sein Tempo vom Aufsteigen bis zum Ende der Bahn.
+  const fahrt = Math.max(a.schlittenBis, b.schlittenBis)
+  const faehrt = (x: number) => fahrt > 0 && x < fahrt && x > fahrt - SCHLITTEN_WEG - 90
   let x = von.player.x
   let schub = von.schub
   let ticks = 0
@@ -143,7 +146,7 @@ export function laufzeit(level: LevelDef, a: SimState, b: SimState): number {
     x += schritt
     // An einer Stufe liegt unter dem höheren Boden nur Füllung; der untere zählt erst, wo der obere fehlt.
     const u = untergrund(level, x, oben)
-    schub = schubAuf(u === 'luft' ? untergrund(level, x, unten) : u)
+    schub = faehrt(x) ? SCHLITTEN_TEMPO : schubAuf(u === 'luft' ? untergrund(level, x, unten) : u)
   }
   return von === a ? ticks : -ticks
 }
@@ -169,7 +172,11 @@ function suche(level: LevelDef, goal: BotZiel, { breite, knochen, mit = [] }: Ve
     s.status === 'ziel' || (kissen >= 0 && hat(s) && s.status === 'schmust' && s.hugTicks > 0)
 
   const proTick = level.speed / HZ
-  const mitStrom = level.tiles.some((zeile) => zeile.some((k) => k === 'strom_vor' || k === 'strom_zurueck'))
+  const mitStrom =
+    level.tiles.some((zeile) => zeile.some((k) => k === 'strom_vor' || k === 'strom_zurueck')) ||
+    level.entities.some((e) => e.kind === 'schlitten')
+  const mitAst = level.entities.some((e) => e.kind === 'ast')
+  const mitLeine = level.entities.some((e) => e.kind === 'leine')
   const baelle = level.entities.flatMap((e, i) => (e.kind === 'schneeball' ? [i] : []))
 
   /** An derselben Wand zählt nicht der Ort, sondern wie weit der Lauf im Steigen oder Rutschen ist. */
@@ -284,6 +291,8 @@ function suche(level: LevelDef, goal: BotZiel, { breite, knochen, mit = [] }: Ve
     if (segeln) z = z * 32 + (s.spinUsed ? Math.ceil(s.segelRest / 4) + (s.spinTicks > 0 ? 16 : 0) : 0)
     // Das Tempo in der Luft und der Vorsprung auf den Schneeball sieht man dem Ort nicht an.
     if (mitStrom) z = z * 3 + (s.schub > 1 ? 2 : s.schub < 1 ? 1 : 0)
+    if (mitAst) z = z * 8 + Math.ceil(s.leuchten / 50)
+    if (mitLeine) z = z * 16 + (s.leineRest > 0 ? 1 + Math.floor(s.leineRest / 4) + (s.leineHoch ? 8 : 0) : 0)
     for (const i of baelle) {
       const e = s.entities[i]!
       if (!e.alive || e.phase !== 'aktiv') continue
