@@ -1076,6 +1076,8 @@ for (const [width, height] of [
     await pruefeTippflaechen(page, 'Spitzname')
     await knopf(page, 'Später').click()
     await knopf(page, 'Schliessen').click()
+    await knopf(page, 'Hinweg').click()
+    await pruefeTippflaechen(page, 'Levelauswahl, Hinweg')
     await level(page, 5).click()
     await pruefeTippflaechen(page, 'Kapitelbild')
     await knopf(page, 'Zurück').last().click()
