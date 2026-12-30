@@ -172,7 +172,8 @@ test('Ronja erscheint auf dem Titelbild erst mit dem Hintergrund, sonst mit dem 
     await r.continue()
   })
   const figur = page.locator('.am-fenster')
-  await page.goto('./')
+  // Über ein echtes Netz wartet sonst schon `load` auf das zurückgehaltene Bild.
+  await page.goto('./', { waitUntil: 'domcontentloaded' })
   await expect.poll(() => figur.evaluate((c: HTMLCanvasElement) => c.hidden)).toBe(false)
   await expect(figur).toBeHidden()
   weiter()
