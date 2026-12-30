@@ -7,7 +7,7 @@ export const NICK_MIN = 2
 export const NICK_MAX = 12
 const PLAETZE = 10
 /** Das Tutorial (0) zählt nicht. */
-export const GEWERTET: readonly LevelId[] = [1, 2, 3, 4, 5]
+export const GEWERTET: readonly LevelId[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const ERLAUBT = /^[\p{L}\p{M}\p{N} ._'’-]+$/u
 
 export function neuesProfil(nick = ''): Profil {

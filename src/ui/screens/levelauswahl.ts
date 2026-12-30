@@ -1,4 +1,4 @@
-import { GAST, type LevelId } from '../../shared/types'
+import { DECKEN_LEVEL, GAST, LETZTES_LEVEL, type LevelId } from '../../shared/types'
 import { LEVEL_VORGABEN } from '../../sim/constants'
 import { kartenBild, ortBild, ronja, sprite } from '../bilder'
 import { h, knopf, zeichnung } from '../dom'
@@ -17,6 +17,9 @@ const ORTE: readonly [number, number][] = [
   [74, 61.6],
   [90, 38.7],
 ]
+/** Auf dem Heimweg geht es denselben Weg zurück: Level 6 steht bei den Bergen, am Ende wartet das Haus. */
+const HINWEG: readonly LevelId[] = [0, 1, 2, 3, 4, 5]
+const HEIMWEG: readonly LevelId[] = [10, 9, 8, 7, 6]
 /** Pfoten zwischen zwei Orten, als Anteil des Weges vom unteren Ort aus (oben ist das Schild im Weg). */
 const SCHRITTE = [0.41, 0.52]
 /** Abstand der Pfoten von der Wegmitte in Prozent der Bildbreite */
@@ -26,6 +29,8 @@ const weltVon = (id: LevelId) => LEVEL_VORGABEN[id]!.world
 
 export function levelauswahl(o: {
   profil: Profil
+  /** Zuerst den Heimweg zeigen */
+  heimweg: boolean
   ton: HTMLElement
   zurueck(): void
   bestenliste(): void
@@ -35,16 +40,15 @@ export function levelauswahl(o: {
 }): HTMLElement {
   const { profil } = o
   const name = profil.nick || MENUE.ohneNamen
-  const karte = h(
-    'div',
-    { class: 'karte' },
-    kartenBild(() => zeichnung(LANDSCHAFT)),
-  )
+  const karte = h('div', { class: 'karte' })
+  const titel = h('h2', { id: 'levels-titel' })
+  const wechsel = h('div', { class: 'wegwechsel' })
 
-  for (let id = 1; id < ORTE.length; id++) {
-    const [x1, y1] = ORTE[id - 1]!
-    const [x2, y2] = ORTE[id]!
-    for (const [k, anteil] of SCHRITTE.entries()) {
+  /** Pfoten zwischen den Orten `nr - 1` und `nr`. */
+  function spuren(nr: number, begangen: boolean, zurueck: boolean): HTMLElement[] {
+    const [x1, y1] = ORTE[nr - 1]!
+    const [x2, y2] = ORTE[nr]!
+    return SCHRITTE.map((anteil, k) => {
       const t = y1 > y2 ? anteil : 1 - anteil
       // Wie weg_punkte in grafik/karte.py: waagrecht am Ort, dazwischen geschwungen. Gerechnet in Bildbreiten.
       const hoch = ((y2 - y1) * 9) / 16
@@ -52,15 +56,14 @@ export function levelauswahl(o: {
       const seite = k % 2 ? SPURWEITE : -SPURWEITE
       const x = x1 + (x2 - x1) * t - Math.sin(steigung) * seite
       const y = (y1 * 9) / 16 + (hoch * (1 - Math.cos(Math.PI * t))) / 2 + Math.cos(steigung) * seite
-      const pfote = symbol('pfote', `spur ${id <= profil.unlocked ? 'an' : ''}`)
-      pfote.style.cssText = `left:${x}%;top:${(y * 16) / 9}%;rotate:${steigung + Math.PI / 2}rad`
-      karte.append(pfote)
-    }
+      const pfote = symbol('pfote', `spur ${begangen ? 'an' : ''}`)
+      const dreh = steigung + (zurueck ? -Math.PI / 2 : Math.PI / 2)
+      pfote.style.cssText = `left:${x}%;top:${(y * 16) / 9}%;rotate:${dreh}rad`
+      return pfote
+    })
   }
 
-  const liste = h('ol', { class: 'orte' })
-  for (const [i, [x, y]] of ORTE.entries()) {
-    const id = i as LevelId
+  function ort(id: LevelId, [x, y]: readonly [number, number]): HTMLElement {
     const welt = weltVon(id)
     const text = MENUE.orte[welt].name
     const offen = id <= profil.unlocked
@@ -93,9 +96,52 @@ export function levelauswahl(o: {
       void knoten.offsetWidth
       knoten.classList.add('wackelt')
     })
-    liste.append(h('li', { style: `--x:${x}%;top:${y}%` }, knoten))
+    return h('li', { style: `--x:${x}%;top:${y}%` }, knoten)
   }
-  karte.append(liste)
+
+  /** Das Haus ist auf dem Heimweg kein Level, sondern das Ziel. */
+  function daheim([x, y]: readonly [number, number]): HTMLElement {
+    const da = !!profil.stars[LETZTES_LEVEL]
+    return h(
+      'li',
+      { style: `--x:${x}%;top:${y}%` },
+      h(
+        'div',
+        { class: `ort daheim ${da ? '' : 'fern'}` },
+        h('span', { class: 'ort-bild' }, ortBild('haus')),
+        da && ronja('sitz', 'ort-ronja'),
+        h('span', { class: 'ort-schild' }, MENUE.daheim),
+      ),
+    )
+  }
+
+  function zeige(heimweg: boolean) {
+    const teile: HTMLElement[] = []
+    for (let nr = 1; nr < ORTE.length; nr++) {
+      const bis = heimweg ? HEIMWEG[nr - 1]! + 1 : nr
+      const begangen = heimweg && bis > LETZTES_LEVEL ? !!profil.stars[LETZTES_LEVEL] : bis <= profil.unlocked
+      teile.push(...spuren(nr, begangen, heimweg))
+    }
+    const orte = heimweg
+      ? [...HEIMWEG.map((id, i) => ort(id, ORTE[i + 1]!)).reverse(), daheim(ORTE[0]!)]
+      : HINWEG.map((id) => ort(id, ORTE[id]!))
+    karte.classList.toggle('nacht', heimweg)
+    karte.replaceChildren(
+      kartenBild(heimweg, () => zeichnung(LANDSCHAFT)),
+      ...teile,
+      h('ol', { class: 'orte' }, ...orte),
+    )
+    titel.textContent = heimweg ? MENUE.heimweg : MENUE.wohin
+    if (profil.unlocked > DECKEN_LEVEL)
+      wechsel.replaceChildren(
+        knopf(heimweg ? MENUE.hinweg : MENUE.heimweg, () => zeige(!heimweg), {
+          symbol: heimweg ? 'zurueck' : 'weiter',
+          art: 'haupt',
+          klasse: 'klein',
+        }),
+      )
+  }
+  zeige(o.heimweg)
 
   const spieler = h(
     'button',
@@ -112,7 +158,8 @@ export function levelauswahl(o: {
       'header',
       { class: 'kopf' },
       knopf(MENUE.zurueck, o.zurueck, { symbol: 'zurueck', rund: true }),
-      h('h2', { id: 'levels-titel' }, MENUE.wohin),
+      titel,
+      wechsel,
       spieler,
       knopf(MENUE.bestenliste, o.bestenliste, { symbol: 'pokal', rund: true }),
       o.ton,

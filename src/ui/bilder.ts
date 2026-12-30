@@ -114,10 +114,10 @@ export function titelBild(ersatz: () => Node): HTMLDivElement {
 }
 
 /** Gemalte Karte hinter der Levelauswahl. Fehlt sie, kommt die gezeichnete. */
-export function kartenBild(ersatz: () => Node): HTMLDivElement {
+export function kartenBild(nacht: boolean, ersatz: () => Node): HTMLDivElement {
   const el = document.createElement('div')
   el.className = 'landschaft'
-  mitFrist(holeBild((m) => m.karte)).then(
+  mitFrist(holeBild((m) => (nacht ? (m.karteNacht ?? m.karte) : m.karte))).then(
     (geladen) => {
       geladen.alt = ''
       el.append(geladen)
@@ -159,6 +159,9 @@ export function kapitelBild(id: LevelId, ersatz: () => Node): HTMLDivElement {
   return el
 }
 export const ladeKapitelBild = (id: LevelId) => holeBild((m) => m.kapitel?.[id])
+
+export const heimwegSchlussBild = () => bild('comic-bild', (m) => m.heimwegSchluss)
+export const ladeHeimwegSchluss = () => holeBild((m) => m.heimwegSchluss)
 
 const schlussFolge: Wahl = (m) =>
   m.schlussGrund && m.schluss ? { ...m.schluss, atlas: [m.schluss.atlas], loop: true } : undefined

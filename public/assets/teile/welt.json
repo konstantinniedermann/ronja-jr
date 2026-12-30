@@ -1,19 +1,31 @@
 {
+ "heimwegSchluss": "geschichte/heimweg_schluss.webp",
  "kapitel": {
   "1": "geschichte/kapitel_1.webp",
+  "10": "geschichte/kapitel_10.webp",
   "2": "geschichte/kapitel_2.webp",
   "3": "geschichte/kapitel_3.webp",
   "4": "geschichte/kapitel_4.webp",
-  "5": "geschichte/kapitel_5.webp"
+  "5": "geschichte/kapitel_5.webp",
+  "6": "geschichte/kapitel_6.webp",
+  "7": "geschichte/kapitel_7.webp",
+  "8": "geschichte/kapitel_8.webp",
+  "9": "geschichte/kapitel_9.webp"
  },
  "karte": "geschichte/karte.webp",
+ "karteNacht": "geschichte/karte_nacht.webp",
  "orte": {
   "bach": "orte/bach.webp",
+  "bach_gewitter": "orte/bach_gewitter.webp",
   "berge": "orte/berge.webp",
+  "berge_abend": "orte/berge_abend.webp",
   "dorf": "orte/dorf.webp",
+  "dorf_nacht": "orte/dorf_nacht.webp",
   "garten": "orte/garten.webp",
+  "garten_morgen": "orte/garten_morgen.webp",
   "haus": "orte/haus.webp",
-  "wald": "orte/wald.webp"
+  "wald": "orte/wald.webp",
+  "wald_nacht": "orte/wald_nacht.webp"
  },
  "schluss": {
   "atlas": "geschichte/schluss_0.json",
@@ -32,6 +44,20 @@
  },
  "schlussGrund": "geschichte/4_grund.webp",
  "sprites": {
+  "ast": {
+   "atlas": "heimweg_0.json",
+   "fps": 1,
+   "frames": [
+    "heimweg_ast_0"
+   ]
+  },
+  "ast_dunkel": {
+   "atlas": "heimweg_0.json",
+   "fps": 1,
+   "frames": [
+    "heimweg_ast_dunkel_0"
+   ]
+  },
   "backofen": {
    "atlas": "objekte_0.json",
    "fps": 10,
@@ -159,6 +185,55 @@
     "deko_bach_ente"
    ]
   },
+  "deko_bach_gewitter_busch": {
+   "atlas": "deko_bach_gewitter_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_bach_gewitter_busch"
+   ]
+  },
+  "deko_bach_gewitter_ente": {
+   "atlas": "deko_bach_gewitter_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_bach_gewitter_ente"
+   ]
+  },
+  "deko_bach_gewitter_rettungsring": {
+   "atlas": "deko_bach_gewitter_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_bach_gewitter_rettungsring"
+   ]
+  },
+  "deko_bach_gewitter_schilf": {
+   "atlas": "deko_bach_gewitter_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_bach_gewitter_schilf"
+   ]
+  },
+  "deko_bach_gewitter_steine": {
+   "atlas": "deko_bach_gewitter_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_bach_gewitter_steine"
+   ]
+  },
+  "deko_bach_gewitter_steinmaennchen": {
+   "atlas": "deko_bach_gewitter_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_bach_gewitter_steinmaennchen"
+   ]
+  },
+  "deko_bach_gewitter_weide": {
+   "atlas": "deko_bach_gewitter_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_bach_gewitter_weide"
+   ]
+  },
   "deko_bach_rettungsring": {
    "atlas": "deko_bach_0.json",
    "fps": 1,
@@ -192,6 +267,55 @@
    "fps": 1,
    "frames": [
     "deko_bach_weide"
+   ]
+  },
+  "deko_berge_abend_fels": {
+   "atlas": "deko_berge_abend_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_berge_abend_fels"
+   ]
+  },
+  "deko_berge_abend_holzstapel": {
+   "atlas": "deko_berge_abend_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_berge_abend_holzstapel"
+   ]
+  },
+  "deko_berge_abend_reifbaum": {
+   "atlas": "deko_berge_abend_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_berge_abend_reifbaum"
+   ]
+  },
+  "deko_berge_abend_reifgras": {
+   "atlas": "deko_berge_abend_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_berge_abend_reifgras"
+   ]
+  },
+  "deko_berge_abend_schnee": {
+   "atlas": "deko_berge_abend_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_berge_abend_schnee"
+   ]
+  },
+  "deko_berge_abend_schneehund": {
+   "atlas": "deko_berge_abend_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_berge_abend_schneehund"
+   ]
+  },
+  "deko_berge_abend_tanne": {
+   "atlas": "deko_berge_abend_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_berge_abend_tanne"
    ]
   },
   "deko_berge_fels": {
@@ -285,6 +409,55 @@
     "deko_dorf_laterne"
    ]
   },
+  "deko_dorf_nacht_baum": {
+   "atlas": "deko_dorf_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_dorf_nacht_baum"
+   ]
+  },
+  "deko_dorf_nacht_blumenkasten": {
+   "atlas": "deko_dorf_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_dorf_nacht_blumenkasten"
+   ]
+  },
+  "deko_dorf_nacht_brunnen": {
+   "atlas": "deko_dorf_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_dorf_nacht_brunnen"
+   ]
+  },
+  "deko_dorf_nacht_efeumauer": {
+   "atlas": "deko_dorf_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_dorf_nacht_efeumauer"
+   ]
+  },
+  "deko_dorf_nacht_kuebel": {
+   "atlas": "deko_dorf_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_dorf_nacht_kuebel"
+   ]
+  },
+  "deko_dorf_nacht_laterne": {
+   "atlas": "deko_dorf_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_dorf_nacht_laterne"
+   ]
+  },
+  "deko_dorf_nacht_wegweiser": {
+   "atlas": "deko_dorf_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_dorf_nacht_wegweiser"
+   ]
+  },
   "deko_dorf_wegweiser": {
    "atlas": "deko_dorf_0.json",
    "fps": 1,
@@ -318,6 +491,62 @@
    "fps": 1,
    "frames": [
     "deko_garten_gras"
+   ]
+  },
+  "deko_garten_morgen_baum": {
+   "atlas": "deko_garten_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_garten_morgen_baum"
+   ]
+  },
+  "deko_garten_morgen_blumen": {
+   "atlas": "deko_garten_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_garten_morgen_blumen"
+   ]
+  },
+  "deko_garten_morgen_feuerschale": {
+   "atlas": "deko_garten_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_garten_morgen_feuerschale"
+   ]
+  },
+  "deko_garten_morgen_gras": {
+   "atlas": "deko_garten_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_garten_morgen_gras"
+   ]
+  },
+  "deko_garten_morgen_rosen": {
+   "atlas": "deko_garten_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_garten_morgen_rosen"
+   ]
+  },
+  "deko_garten_morgen_tennisball": {
+   "atlas": "deko_garten_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_garten_morgen_tennisball"
+   ]
+  },
+  "deko_garten_morgen_vogelhaus": {
+   "atlas": "deko_garten_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_garten_morgen_vogelhaus"
+   ]
+  },
+  "deko_garten_morgen_zaun": {
+   "atlas": "deko_garten_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_garten_morgen_zaun"
    ]
   },
   "deko_garten_rosen": {
@@ -425,6 +654,62 @@
     "deko_wald_moosstein"
    ]
   },
+  "deko_wald_nacht_baum": {
+   "atlas": "deko_wald_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_wald_nacht_baum"
+   ]
+  },
+  "deko_wald_nacht_farn": {
+   "atlas": "deko_wald_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_wald_nacht_farn"
+   ]
+  },
+  "deko_wald_nacht_laubhaufen": {
+   "atlas": "deko_wald_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_wald_nacht_laubhaufen"
+   ]
+  },
+  "deko_wald_nacht_moosstein": {
+   "atlas": "deko_wald_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_wald_nacht_moosstein"
+   ]
+  },
+  "deko_wald_nacht_pilze": {
+   "atlas": "deko_wald_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_wald_nacht_pilze"
+   ]
+  },
+  "deko_wald_nacht_tanne": {
+   "atlas": "deko_wald_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_wald_nacht_tanne"
+   ]
+  },
+  "deko_wald_nacht_wurzelstock": {
+   "atlas": "deko_wald_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_wald_nacht_wurzelstock"
+   ]
+  },
+  "deko_wald_nacht_zapfen": {
+   "atlas": "deko_wald_nacht_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_wald_nacht_zapfen"
+   ]
+  },
   "deko_wald_pilze": {
    "atlas": "deko_wald_0.json",
    "fps": 1,
@@ -517,6 +802,16 @@
     "knochen_7"
    ]
   },
+  "leine": {
+   "atlas": "heimweg_0.json",
+   "fps": 1,
+   "frames": [
+    "heimweg_leine_0",
+    "heimweg_leine_1",
+    "heimweg_leine_2",
+    "heimweg_leine_3"
+   ]
+  },
   "plattform": {
    "atlas": "objekte_0.json",
    "fps": 10,
@@ -553,6 +848,13 @@
     "plattform_berge_5"
    ]
   },
+  "schlitten": {
+   "atlas": "heimweg_0.json",
+   "fps": 1,
+   "frames": [
+    "heimweg_schlitten_0"
+   ]
+  },
   "schneeball": {
    "atlas": "schneeball_0.json",
    "fps": 10,
@@ -567,6 +869,20 @@
     "schneeball_7"
    ]
   },
+  "schneeball_garten_morgen": {
+   "atlas": "verfolger_0.json",
+   "fps": 10,
+   "frames": [
+    "verfolger_schneeball_0",
+    "verfolger_schneeball_1",
+    "verfolger_schneeball_2",
+    "verfolger_schneeball_3",
+    "verfolger_schneeball_4",
+    "verfolger_schneeball_5",
+    "verfolger_schneeball_6",
+    "verfolger_schneeball_7"
+   ]
+  },
   "schneeball_ko": {
    "atlas": "schneeball_0.json",
    "fps": 10,
@@ -577,6 +893,65 @@
     "schneeball_ko_3",
     "schneeball_ko_4",
     "schneeball_ko_5"
+   ]
+  },
+  "schneeball_ko_garten_morgen": {
+   "atlas": "verfolger_0.json",
+   "fps": 10,
+   "frames": [
+    "verfolger_schneeball_ko_0",
+    "verfolger_schneeball_ko_1",
+    "verfolger_schneeball_ko_2",
+    "verfolger_schneeball_ko_3",
+    "verfolger_schneeball_ko_4",
+    "verfolger_schneeball_ko_5"
+   ]
+  },
+  "schneeball_ko_wald_nacht": {
+   "atlas": "verfolger_0.json",
+   "fps": 10,
+   "frames": [
+    "verfolger_schneeball_ko_0",
+    "verfolger_schneeball_ko_1",
+    "verfolger_schneeball_ko_2",
+    "verfolger_schneeball_ko_3",
+    "verfolger_schneeball_ko_4",
+    "verfolger_schneeball_ko_5"
+   ]
+  },
+  "schneeball_wald_nacht": {
+   "atlas": "verfolger_0.json",
+   "fps": 10,
+   "frames": [
+    "verfolger_schneeball_0",
+    "verfolger_schneeball_1",
+    "verfolger_schneeball_2",
+    "verfolger_schneeball_3",
+    "verfolger_schneeball_4",
+    "verfolger_schneeball_5",
+    "verfolger_schneeball_6",
+    "verfolger_schneeball_7"
+   ]
+  },
+  "schwarm": {
+   "atlas": "heimweg_0.json",
+   "fps": 10,
+   "frames": [
+    "heimweg_schwarm_0",
+    "heimweg_schwarm_1",
+    "heimweg_schwarm_2",
+    "heimweg_schwarm_3",
+    "heimweg_schwarm_4",
+    "heimweg_schwarm_5",
+    "heimweg_schwarm_6",
+    "heimweg_schwarm_7"
+   ]
+  },
+  "seerose": {
+   "atlas": "heimweg_0.json",
+   "fps": 1,
+   "frames": [
+    "heimweg_seerose_0"
    ]
   },
   "sofa": {
@@ -591,6 +966,25 @@
    "fps": 1,
    "frames": [
     "sofa_garten_0"
+   ]
+  },
+  "sprenger": {
+   "atlas": "heimweg_0.json",
+   "fps": 1,
+   "frames": [
+    "heimweg_sprenger_0"
+   ]
+  },
+  "sprenger_aktiv": {
+   "atlas": "heimweg_0.json",
+   "fps": 14,
+   "frames": [
+    "heimweg_sprenger_aktiv_0",
+    "heimweg_sprenger_aktiv_1",
+    "heimweg_sprenger_aktiv_2",
+    "heimweg_sprenger_aktiv_3",
+    "heimweg_sprenger_aktiv_4",
+    "heimweg_sprenger_aktiv_5"
    ]
   },
   "tumbler": {
@@ -794,6 +1188,40 @@
     "wasser": "boden/wasser.webp"
    }
   },
+  "bach_gewitter": {
+   "deko": [
+    "deko_bach_gewitter_weide",
+    "deko_bach_gewitter_schilf",
+    "deko_bach_gewitter_steine",
+    "deko_bach_gewitter_steinmaennchen",
+    "deko_bach_gewitter_ente",
+    "deko_bach_gewitter_rettungsring",
+    "deko_bach_gewitter_busch"
+   ],
+   "layers": [
+    "welten/bach_gewitter_0.webp",
+    "welten/bach_gewitter_1.webp",
+    "welten/bach_gewitter_2.webp"
+   ],
+   "mitte": [
+    "welten/bach_gewitter_mitte_0.webp",
+    "welten/bach_gewitter_mitte_1.webp"
+   ],
+   "senke": "boden/bach_gewitter_senke.webp",
+   "tiles": {
+    "boden": "boden/bach_gewitter.webp",
+    "boden_oben": "boden/bach_gewitter_oben.webp",
+    "einweg": "boden/bach_gewitter_einweg.webp",
+    "eis": "boden/bach_gewitter_eis.webp",
+    "rand_links": "boden/bach_gewitter_rand_links.webp",
+    "rand_links_tief": "boden/bach_gewitter_rand_links_tief.webp",
+    "rand_rechts": "boden/bach_gewitter_rand_rechts.webp",
+    "rand_rechts_tief": "boden/bach_gewitter_rand_rechts_tief.webp",
+    "strom_vor": "boden/bach_gewitter_strom_vor.webp",
+    "strom_zurueck": "boden/bach_gewitter_strom_zurueck.webp",
+    "wasser": "boden/bach_gewitter_wasser.webp"
+   }
+  },
   "berge": {
    "abgrund": "boden/berge_abgrund.webp",
    "deko": [
@@ -825,6 +1253,39 @@
     "rand_rechts": "boden/berge_rand_rechts.webp",
     "rand_rechts_tief": "boden/berge_rand_rechts_tief.webp",
     "wasser": "boden/wasser.webp"
+   }
+  },
+  "berge_abend": {
+   "abgrund": "boden/berge_abend_abgrund.webp",
+   "deko": [
+    "deko_berge_abend_tanne",
+    "deko_berge_abend_reifbaum",
+    "deko_berge_abend_fels",
+    "deko_berge_abend_reifgras",
+    "deko_berge_abend_schneehund",
+    "deko_berge_abend_holzstapel",
+    "deko_berge_abend_schnee"
+   ],
+   "layers": [
+    "welten/berge_abend_0.webp",
+    "welten/berge_abend_1.webp",
+    "welten/berge_abend_2.webp"
+   ],
+   "mitte": [
+    "welten/berge_abend_mitte_0.webp",
+    "welten/berge_abend_mitte_1.webp"
+   ],
+   "senke": "boden/berge_abend_senke.webp",
+   "tiles": {
+    "boden": "boden/berge_abend.webp",
+    "boden_oben": "boden/berge_abend_oben.webp",
+    "einweg": "boden/berge_abend_einweg.webp",
+    "eis": "boden/berge_abend_eis.webp",
+    "rand_links": "boden/berge_abend_rand_links.webp",
+    "rand_links_tief": "boden/berge_abend_rand_links_tief.webp",
+    "rand_rechts": "boden/berge_abend_rand_rechts.webp",
+    "rand_rechts_tief": "boden/berge_abend_rand_rechts_tief.webp",
+    "wasser": "boden/berge_abend_wasser.webp"
    }
   },
   "dorf": {
@@ -860,6 +1321,39 @@
     "wasser": "boden/wasser.webp"
    }
   },
+  "dorf_nacht": {
+   "abgrund": "boden/dorf_nacht_abgrund.webp",
+   "deko": [
+    "deko_dorf_nacht_brunnen",
+    "deko_dorf_nacht_efeumauer",
+    "deko_dorf_nacht_kuebel",
+    "deko_dorf_nacht_laterne",
+    "deko_dorf_nacht_blumenkasten",
+    "deko_dorf_nacht_wegweiser",
+    "deko_dorf_nacht_baum"
+   ],
+   "layers": [
+    "welten/dorf_nacht_0.webp",
+    "welten/dorf_nacht_1.webp",
+    "welten/dorf_nacht_2.webp"
+   ],
+   "mitte": [
+    "welten/dorf_nacht_mitte_0.webp",
+    "welten/dorf_nacht_mitte_1.webp"
+   ],
+   "senke": "boden/dorf_nacht_senke.webp",
+   "tiles": {
+    "boden": "boden/dorf_nacht.webp",
+    "boden_oben": "boden/dorf_nacht_oben.webp",
+    "einweg": "boden/dorf_nacht_einweg.webp",
+    "eis": "boden/dorf_nacht_eis.webp",
+    "rand_links": "boden/dorf_nacht_rand_links.webp",
+    "rand_links_tief": "boden/dorf_nacht_rand_links_tief.webp",
+    "rand_rechts": "boden/dorf_nacht_rand_rechts.webp",
+    "rand_rechts_tief": "boden/dorf_nacht_rand_rechts_tief.webp",
+    "wasser": "boden/dorf_nacht_wasser.webp"
+   }
+  },
   "garten": {
    "abgrund": "boden/garten_abgrund.webp",
    "deko": [
@@ -892,6 +1386,40 @@
     "rand_rechts": "boden/garten_rand_rechts.webp",
     "rand_rechts_tief": "boden/garten_rand_rechts_tief.webp",
     "wasser": "boden/wasser.webp"
+   }
+  },
+  "garten_morgen": {
+   "abgrund": "boden/garten_morgen_abgrund.webp",
+   "deko": [
+    "deko_garten_morgen_baum",
+    "deko_garten_morgen_rosen",
+    "deko_garten_morgen_zaun",
+    "deko_garten_morgen_feuerschale",
+    "deko_garten_morgen_tennisball",
+    "deko_garten_morgen_blumen",
+    "deko_garten_morgen_vogelhaus",
+    "deko_garten_morgen_gras"
+   ],
+   "layers": [
+    "welten/garten_morgen_0.webp",
+    "welten/garten_morgen_1.webp",
+    "welten/garten_morgen_2.webp"
+   ],
+   "mitte": [
+    "welten/garten_morgen_mitte_0.webp",
+    "welten/garten_morgen_mitte_1.webp"
+   ],
+   "senke": "boden/garten_morgen_senke.webp",
+   "tiles": {
+    "boden": "boden/garten_morgen.webp",
+    "boden_oben": "boden/garten_morgen_oben.webp",
+    "einweg": "boden/garten_morgen_einweg.webp",
+    "eis": "boden/garten_morgen_eis.webp",
+    "rand_links": "boden/garten_morgen_rand_links.webp",
+    "rand_links_tief": "boden/garten_morgen_rand_links_tief.webp",
+    "rand_rechts": "boden/garten_morgen_rand_rechts.webp",
+    "rand_rechts_tief": "boden/garten_morgen_rand_rechts_tief.webp",
+    "wasser": "boden/garten_morgen_wasser.webp"
    }
   },
   "haus": {
@@ -959,6 +1487,40 @@
     "rand_rechts": "boden/wald_rand_rechts.webp",
     "rand_rechts_tief": "boden/wald_rand_rechts_tief.webp",
     "wasser": "boden/wasser.webp"
+   }
+  },
+  "wald_nacht": {
+   "abgrund": "boden/wald_nacht_abgrund.webp",
+   "deko": [
+    "deko_wald_nacht_baum",
+    "deko_wald_nacht_tanne",
+    "deko_wald_nacht_pilze",
+    "deko_wald_nacht_farn",
+    "deko_wald_nacht_zapfen",
+    "deko_wald_nacht_wurzelstock",
+    "deko_wald_nacht_laubhaufen",
+    "deko_wald_nacht_moosstein"
+   ],
+   "layers": [
+    "welten/wald_nacht_0.webp",
+    "welten/wald_nacht_1.webp",
+    "welten/wald_nacht_2.webp"
+   ],
+   "mitte": [
+    "welten/wald_nacht_mitte_0.webp",
+    "welten/wald_nacht_mitte_1.webp"
+   ],
+   "senke": "boden/wald_nacht_senke.webp",
+   "tiles": {
+    "boden": "boden/wald_nacht.webp",
+    "boden_oben": "boden/wald_nacht_oben.webp",
+    "einweg": "boden/wald_nacht_einweg.webp",
+    "eis": "boden/wald_nacht_eis.webp",
+    "rand_links": "boden/wald_nacht_rand_links.webp",
+    "rand_links_tief": "boden/wald_nacht_rand_links_tief.webp",
+    "rand_rechts": "boden/wald_nacht_rand_rechts.webp",
+    "rand_rechts_tief": "boden/wald_nacht_rand_rechts_tief.webp",
+    "wasser": "boden/wald_nacht_wasser.webp"
    }
   }
  }

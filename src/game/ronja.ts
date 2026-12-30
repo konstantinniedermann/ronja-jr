@@ -4,6 +4,7 @@ import { HZ, INVULNERABLE_TICKS, MAX_FALL, SEGEL_TICKS, SIZE, SPIN_TICKS } from 
 import type { LevelDef, PlayerAnim, SimState } from '../shared/types'
 import { EBENE } from './effekte'
 import { ARTEN, FREIE_ARTEN, bildNummer, zeigeBild, type Bildfolge, type Kunst } from './kunst'
+import { leineUnterRonja } from './leine'
 import { flaecheUnter, legeSchatten } from './schatten'
 import { umarmung } from './umarmung'
 import { FX, F, SEGEL_STUFEN } from './zeichen'
@@ -20,6 +21,9 @@ const BLINKPAUSE_TICKS = 18
 const BOGEN_HOCH = 96
 /** Ab diesem Anteil pulst der Bogen. */
 const BOGEN_KNAPP = 0.35
+
+/** So hoch sitzt Ronja auf dem Schlitten. */
+const SCHLITTEN_HOCH = 24
 
 export class RonjaBild {
   readonly bild: Phaser.GameObjects.Image
@@ -38,6 +42,7 @@ export class RonjaBild {
   private sturzX = 0
   private sturzY = 0
   private readonly bogen: Phaser.GameObjects.Image
+  private readonly schlitten: Phaser.GameObjects.Image
 
   constructor(
     szene: Phaser.Scene,
@@ -54,6 +59,13 @@ export class RonjaBild {
       .setScale(2.6)
       .setTint(0xffd6e0)
     this.bild = szene.add.image(0, 0, FX).setDepth(EBENE.ronja)
+    this.schlitten = szene.add
+      .image(0, 0, FX)
+      .setDepth(EBENE.ronja - 0.05)
+      .setScale(S)
+      .setVisible(false)
+    if (level.entities.some((e) => e.kind === 'schlitten'))
+      zeigeBild(this.schlitten, kunst.sprite('schlitten'), 0)
     this.bogen = szene.add.image(0, 0, 'segelbogen', '0').setDepth(EBENE.punkte).setAlpha(0).setVisible(false)
   }
 
@@ -95,6 +107,7 @@ export class RonjaBild {
       this.bogen.setAlpha(0).setVisible(false)
       this.schatten.setVisible(false)
       this.glanz.setVisible(false)
+      this.schlitten.setVisible(false)
       return
     }
 
@@ -107,6 +120,7 @@ export class RonjaBild {
     else if (pose === 'schmusen') pose = 'lauf'
     // Trägt der Aufwind sie noch hoch, bleiben die Ohren ausgebreitet.
     else if (pose === 'sprung' && s.gesegelt) pose = 'segeln'
+    if (s.schlittenBis > 0 && !u && pose === 'lauf') pose = 'sitz'
     const folge = this.folgen[pose] ?? this.folgen.lauf
     const t = (p.animTick + anteil) / HZ
     let nr: number
@@ -138,6 +152,15 @@ export class RonjaBild {
     const k = this.streckung
     // Beim Segeln wiegt der Wind sie leicht.
     const wiegt = p.anim === 'segeln' && !this.ruhig ? Math.sin(zeit * 7) * 0.05 : 0
+    // Auf dem Schlitten sitzt sie, in der Wäscheleine sinkt sie mit.
+    const faehrt = s.schlittenBis > 0 && !u
+    if (faehrt) hoch = SCHLITTEN_HOCH
+    hoch -= leineUnterRonja(s, anteil)
+    this.schlitten.setVisible(faehrt)
+    if (faehrt) {
+      const holpert = p.onGround && !this.ruhig ? Math.sin(zeit * 31) * 1.2 : 0
+      this.schlitten.setPosition(x + 4, y + holpert).setRotation(this.neigung)
+    }
     b.setPosition(x, y - hoch)
       .setFlipX(s.richtung < 0)
       .setScale(S * gross * (1 - k * 0.7), S * gross * (1 + k))
@@ -146,7 +169,8 @@ export class RonjaBild {
 
     this.zeichneBogen(s, x, y, zeit, dt)
 
-    const f = alpha > 0.2 ? flaecheUnter(this.level, s.entities, x, y, SIZE.ronja[0] / 2, 48) : null
+    const f =
+      alpha > 0.2 ? flaecheUnter(this.level, s.entities, x, y, SIZE.ronja[0] / 2, 48, s.leuchten) : null
     const nah = f ? Math.max(0.35, 1 - (f.y - y) / 340) : 0
     legeSchatten(this.schatten, f, x, 0.6 * nah, 0.5 * nah, nah)
     const geschuetzt = p.invulnerable > 0 && !this.blinkt && s.status === 'laeuft'

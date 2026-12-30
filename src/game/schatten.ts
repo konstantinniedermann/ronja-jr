@@ -1,7 +1,7 @@
 // Schatten liegen nur dort, wo Boden ist: Über Kanten hinaus wird abgeschnitten.
 import type Phaser from 'phaser'
 import { ROWS, SIZE, TILE } from '../sim/constants'
-import { fest, kachel } from '../sim/entities'
+import { fest, kachel, traegt } from '../sim/entities'
 import type { EntityState, LevelDef } from '../shared/types'
 
 /** Tragende Fläche: Höhe und waagrechte Grenzen in Weltpixeln. */
@@ -34,6 +34,8 @@ export function flaecheUnter(
   y: number,
   halb: number,
   weit: number,
+  /** So viele Ticks tragen leuchtende Äste noch. */
+  leuchten = 0,
 ): Flaeche | null {
   const start = Math.max(0, Math.ceil((y - 2) / TILE))
   let zeile = -1
@@ -58,9 +60,9 @@ export function flaecheUnter(
     f = { y: zeile * TILE, von, bis }
   }
   for (const e of objekte) {
-    if (e.kind !== 'plattform') continue
-    const oben = e.y - SIZE.plattform[1]
-    const breit = SIZE.plattform[0] / 2
+    if (!traegt(e, leuchten)) continue
+    const oben = e.y - SIZE[e.kind][1]
+    const breit = SIZE[e.kind][0] / 2
     if (Math.abs(e.x - x) < breit + halb && oben >= y - 2 && (!f || oben < f.y))
       f = { y: oben, von: e.x - breit, bis: e.x + breit }
   }

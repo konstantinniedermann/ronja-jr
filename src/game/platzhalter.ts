@@ -1,13 +1,13 @@
 // Einfache Formen für alles, was im Manifest fehlt oder nicht geladen werden konnte.
 // Gleicher Massstab und gleiche Standlinie wie die echten Bilder, darum merkt der Rest des Spiels nichts davon.
 import type Phaser from 'phaser'
-import type { PlayerAnim, TileArt, UiArt, WorldId } from '../shared/types'
+import { ortVon, type OrtId, type PlayerAnim, type TileArt, type UiArt, type WorldId } from '../shared/types'
 import { TINTE, bogen, fuelle, herzPfad, kasten, oval, strich, type Stift } from './stift'
 
 type Texturen = Phaser.Textures.TextureManager
 const TAU = Math.PI * 2
 
-const FARBEN: Record<WorldId, { himmel: [string, string]; fern: string; nah: string; busch: string }> = {
+const FARBEN: Record<OrtId, { himmel: [string, string]; fern: string; nah: string; busch: string }> = {
   haus: { himmel: ['#dfe9d6', '#c9d8bf'], fern: '#bccdb2', nah: '#e6d9c2', busch: '#d8c6a6' },
   garten: { himmel: ['#a9ddff', '#eefaff'], fern: '#cfeac2', nah: '#b3dca0', busch: '#97cb84' },
   wald: { himmel: ['#ffe6b8', '#fff6e0'], fern: '#f0d3a0', nah: '#dfb27a', busch: '#c79a66' },
@@ -15,7 +15,7 @@ const FARBEN: Record<WorldId, { himmel: [string, string]; fern: string; nah: str
   dorf: { himmel: ['#ffd9bd', '#fff3e6'], fern: '#eccdb9', nah: '#dcae98', busch: '#c39580' },
   berge: { himmel: ['#a8c8f0', '#eef6ff'], fern: '#dbe7f7', nah: '#c3d6ee', busch: '#aac3e2' },
 }
-const BODEN: Record<WorldId, { oben: string; unten: string }> = {
+const BODEN: Record<OrtId, { oben: string; unten: string }> = {
   haus: { oben: '#c98d55', unten: '#8d5a3b' },
   garten: { oben: '#64b84c', unten: '#94643f' },
   wald: { oben: '#c9772f', unten: '#6f4a33' },
@@ -28,6 +28,12 @@ const breiten: Record<string, [number, number]> = {
   geschirrspueler_aktiv: [512, 256],
   backofen_aktiv: [512, 256],
   ziel: [384, 256],
+  schlitten: [384, 256],
+  leine: [512, 256],
+  seerose: [512, 256],
+  ast: [384, 256],
+  ast_dunkel: [384, 256],
+  sprenger_aktiv: [256, 560],
   ziel_umarmt: [384, 256],
   sofa: [320, 192],
   plattform: [352, 128],
@@ -233,10 +239,23 @@ function ding(s: Stift, name: string, t: number, welt: WorldId) {
       kasten(s, -60, -26, 120, 22, 6, '#cdb98f')
     }
   } else if (name === 'plattform') kasten(s, -72, -24, 144, 20, 9, welt === 'bach' ? '#ff5fa8' : '#4f8fe0')
-  else if (name === 'decke') kasten(s, -38, -38, 76, 34, 8, '#a5d8ff')
+  else if (name === 'schlitten') kasten(s, -60, -30, 120, 14, 5, '#d9604f')
+  else if (name === 'leine') {
+    for (const x of [-92, 92]) strich(s, [x, -80, x, 0], 5, TINTE)
+    strich(s, [-92, -72, 92, -72], 3, '#fff6e0')
+  } else if (name === 'seerose') oval(s, 0, -14, 94, 9, '#5fb84e')
+  else if (name.startsWith('ast')) kasten(s, -70, -24, 140, 14, 6, name === 'ast' ? '#c8f56a' : '#2f4a56')
+  else if (name === 'schwarm')
+    for (const [i, x] of [-26, 0, 24].entries())
+      oval(s, x, -50 - 14 * Math.sin(t * TAU + i * 2), 7, 7, '#eaff8a', 2)
+  else if (name.startsWith('sprenger')) {
+    if (name === 'sprenger_aktiv') kasten(s, -22, -236, 44, 210, 18, '#bfe9fb', 0)
+    kasten(s, -14, -28, 28, 28, 8, '#ff7a5c')
+  } else if (name === 'decke') kasten(s, -38, -38, 76, 34, 8, '#a5d8ff')
   else if (name.startsWith('deko')) {
     s.globalAlpha = 0.8
-    if (name.endsWith('0')) for (const x of [-12, 0, 12]) oval(s, x, -10, 11, 12, FARBEN[welt].busch, 0)
+    if (name.endsWith('0'))
+      for (const x of [-12, 0, 12]) oval(s, x, -10, 11, 12, FARBEN[ortVon(welt)].busch, 0)
     else if (name.endsWith('1')) {
       strich(s, [0, 0, 0, -20], 4, '#5b8f4a')
       oval(s, 0, -25, 8, 8, '#ff9ec0', 2)
@@ -276,7 +295,7 @@ export function platzhalterRonja(
 /** Ebene i (0 hinten bis 2 vorne), 2048 × 1024, waagrecht nahtlos. */
 export function platzhalterEbene(t: Texturen, i: number, welt: WorldId): string {
   const key = `platzhalter:ebene${i}:${welt}`
-  const f = FARBEN[welt]
+  const f = FARBEN[ortVon(welt)]
   const huegel = (s: Stift, y: number, hoch: number, wellen: number, farbe: string) => {
     s.beginPath()
     s.moveTo(0, 1024)
@@ -331,7 +350,7 @@ export function platzhalterEbene(t: Texturen, i: number, welt: WorldId): string 
 
 export function platzhalterKachel(t: Texturen, art: TileArt, welt: WorldId): string {
   const key = `platzhalter:${art}:${welt}`
-  const f = BODEN[welt]
+  const f = BODEN[ortVon(welt)]
   bogen(t, key, 384, 96, 1, (s) => {
     if (art === 'einweg') {
       kasten(s, -20, 3, 424, 30, 4, '#c68a4e', 6)

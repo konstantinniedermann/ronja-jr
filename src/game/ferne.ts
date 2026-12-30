@@ -10,6 +10,10 @@ const EBENE_HOEHE = 1024
 const EINMALIG: Partial<Record<WorldId, { von: number; bis: number }>> = {
   garten: { von: 630, bis: 1460 }, // Haus
   dorf: { von: 503, bis: 797 }, // Kirche
+  berge_abend: { von: 972, bis: 1668 }, // Sonne
+  dorf_nacht: { von: 503, bis: 1980 }, // Kirche und Mond
+  wald_nacht: { von: 726, bis: 1314 }, // Mond
+  garten_morgen: { von: -180, bis: 1460 }, // Sonne und Haus
 }
 /** Tempo der Ferne gegenüber der Kamera, mit etwas Einmaligem höchstens `RUHIG`. */
 const TIEFE = 0.12

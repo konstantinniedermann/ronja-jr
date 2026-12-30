@@ -1,7 +1,7 @@
 // Aufwind: eine helle Säule, darin steigen Blätter oder Flocken und geschwungene Pfeile. Alles hängt nur an der Zeit.
 import type Phaser from 'phaser'
 import { SIZE } from '../sim/constants'
-import type { LevelDef, WorldId } from '../shared/types'
+import { ortVon, type LevelDef, type WorldId } from '../shared/types'
 import { streuwert } from './deko'
 import { EBENE } from './effekte'
 import { F, FX } from './zeichen'
@@ -80,7 +80,7 @@ export class Aufwind {
     private readonly ruhig: boolean,
   ) {
     this.saeulen = saeulen(level)
-    this.art = ART[level.world] ?? LAUB
+    this.art = ART[level.world] ?? ART[ortVon(level.world)] ?? LAUB
   }
 
   zeichne(x: number, breite: number, zeit: number): void {

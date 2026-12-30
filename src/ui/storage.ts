@@ -1,5 +1,5 @@
 // Spielstand auf dem Gerät. Ist localStorage gesperrt oder voll, gilt der Stand im RAM.
-import type { LevelId } from '../shared/types'
+import { DECKEN_LEVEL, type LevelId } from '../shared/types'
 import { GEWERTET, neuesProfil, nickSchluessel, saeubereNick } from './bestenliste'
 
 export type Bestwerte = Partial<Record<LevelId, { score: number; at: number }>>
@@ -27,7 +27,7 @@ export interface Save {
 }
 
 const SCHLUESSEL = 'ronja'
-const LEVELS: readonly LevelId[] = [0, 1, 2, 3, 4, 5]
+const LEVELS: readonly LevelId[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const KISSEN: readonly number[] = [0, 1, 2]
 
 /** Der letzte bekannte Stand. Er gilt nur, wenn das Lesen oder das letzte Schreiben scheiterte. */
@@ -75,6 +75,8 @@ function leseProfil(roh: Felder, gemerkt?: Profil): Profil {
     )
     if (kissen.length > 0) p.kissen[id] = kissen
   }
+  // Früher war hier Schluss: Wer die Decke schon hat, darf gleich auf den Heimweg.
+  if (p.stars[DECKEN_LEVEL]?.[0] && p.unlocked === DECKEN_LEVEL) p.unlocked = (DECKEN_LEVEL + 1) as LevelId
   const best = leseBestwerte(roh.best)
   const bestAlt = neu ? leseBestwerte(roh.bestAlt) : (vorher?.bestAlt ?? best)
   p.best = neu ? best : (vorher?.best ?? {})

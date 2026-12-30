@@ -2,8 +2,10 @@ import type { LevelId, WorldId } from '../../shared/types'
 import { LEVEL_VORGABEN } from '../../sim/constants'
 import {
   geschichtsBild,
+  heimwegSchlussBild,
   kapitelBild,
   ladeGeschichtsBild,
+  ladeHeimwegSchluss,
   ladeKapitelBild,
   ladeSchluss,
   ortBild,
@@ -34,6 +36,14 @@ export const SCHLUSS: Seite = {
   welt: 'dorf',
   bild: () => [schlussBild(3), feier()],
   ladeVor: ladeSchluss,
+  schluss: true,
+}
+/** Nach dem Heimweg schlafen alle unter der Decke ein. */
+export const HEIMWEG_SCHLUSS: Seite = {
+  text: MENUE.heimwegSchluss,
+  welt: 'garten_morgen',
+  bild: () => [heimwegSchlussBild()],
+  ladeVor: ladeHeimwegSchluss,
   schluss: true,
 }
 /** Das Kapitelbild vor Level `id`; das Tutorial hat keines. */

@@ -2,7 +2,14 @@
 // Nötiges, scheitert das Laden. Platzhalter gibt es nur im Entwicklungsserver.
 import type Phaser from 'phaser'
 import { ORDNER, hole, holeManifest, mehrmals } from '../shared/lader'
-import type { LevelDef, PlayerAnim, RandArt, TileArt, UiArt } from '../shared/types'
+import {
+  ortVon,
+  type LevelDef,
+  type PlayerAnim,
+  type RandArt,
+  type TileArt,
+  type UiArt,
+} from '../shared/types'
 import { HUD_BILDER, bedarf, hundAtlas, spriteNamen, variante, type ManifestTeil } from './bedarf'
 import {
   platzhalterEbene,
@@ -186,7 +193,7 @@ export class Kunst {
 
   private ersatzRonja(art: PlayerAnim): Bildfolge {
     this.fehlend.add(`ronja_${art}`)
-    const b = platzhalterRonja(this.texturen, art, this.level.world === 'bach')
+    const b = platzhalterRonja(this.texturen, art, ortVon(this.level.world) === 'bach')
     return this.ausBogen(b, RONJA_FPS[art], art !== 'sprung' && art !== 'fall')
   }
 

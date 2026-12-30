@@ -1,6 +1,6 @@
 import type { LevelId } from '../../shared/types'
 import { LEVEL_VORGABEN } from '../../sim/constants'
-import { rangliste } from '../bestenliste'
+import { GEWERTET, rangliste } from '../bestenliste'
 import { ortBild, ronja } from '../bilder'
 import { h, knopf, zahl } from '../dom'
 import type { Save } from '../storage'
@@ -9,7 +9,7 @@ import { MENUE } from '../texte'
 import { avatar } from './spieler'
 
 type Ansicht = LevelId | 'gesamt'
-const ANSICHTEN: readonly Ansicht[] = ['gesamt', 1, 2, 3, 4, 5]
+const ANSICHTEN: readonly Ansicht[] = ['gesamt', ...GEWERTET]
 
 export function bestenliste(o: {
   stand: Save
@@ -26,7 +26,7 @@ export function bestenliste(o: {
       'button',
       { type: 'button', class: 'reiter', role: 'tab', 'aria-controls': 'rangliste' },
       welt ? h('span', { class: 'reiter-bild' }, ortBild(welt)) : symbol('pokal', 'reiter-bild'),
-      h('span', {}, welt ? MENUE.orte[welt].name : MENUE.gesamt),
+      h('span', {}, welt ? (MENUE.orte[welt].kurz ?? MENUE.orte[welt].name) : MENUE.gesamt),
     )
     el.addEventListener('click', () => zeige(a))
     return el
@@ -76,6 +76,7 @@ export function bestenliste(o: {
       reiter[i]!.setAttribute('aria-selected', String(a === ansicht))
       reiter[i]!.tabIndex = a === ansicht ? 0 : -1
     }
+    reiter[ANSICHTEN.indexOf(ansicht)]!.scrollIntoView?.({ block: 'nearest', inline: 'center' })
     el.dataset.welt = ansicht === 'gesamt' ? 'haus' : LEVEL_VORGABEN[ansicht]!.world
     const raenge = rangliste(o.stand, ansicht)
     if (!raenge.length) {

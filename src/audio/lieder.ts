@@ -1,4 +1,4 @@
-// Sechs Fassungen desselben Themas: Tonstufen der Dur-Tonleiter, je Welt Tonart, Klang und Tempo.
+// Elf Fassungen desselben Themas: Tonstufen der Dur-Tonleiter, je Welt Tonart, Klang und Tempo.
 import type { WorldId } from '../shared/types'
 
 /** Achtel je Takt. */
@@ -112,5 +112,55 @@ export const LIEDER: Record<WorldId, Lied> = {
     anschlag: 0.015,
     bindung: 0.85,
     begleitung: 'arpeggio',
+  }),
+  // Der Heimweg klingt weicher als der Hinweg. H-Dur, wie ein Abendlied auf der Flöte
+  berge_abend: fassung({
+    grundton: 59,
+    tempo: 116,
+    welle: 'sine',
+    filter: 3500,
+    anschlag: 0.04,
+    bindung: 0.95,
+    begleitung: 'arpeggio',
+  }),
+  // Es-Dur, wie eine leise Drehorgel
+  dorf_nacht: fassung({
+    grundton: 63,
+    tempo: 112,
+    welle: 'triangle',
+    filter: 1800,
+    anschlag: 0.02,
+    bindung: 0.7,
+    begleitung: 'nachschlag',
+  }),
+  // As-Dur, eilig wie Regentropfen
+  bach_gewitter: fassung({
+    grundton: 56,
+    tempo: 138,
+    welle: 'square',
+    filter: 1500,
+    anschlag: 0.006,
+    bindung: 0.45,
+    begleitung: 'arpeggio',
+  }),
+  // B-Dur, wie eine Spieldose
+  wald_nacht: fassung({
+    grundton: 70,
+    tempo: 108,
+    welle: 'sine',
+    filter: 5000,
+    anschlag: 0.005,
+    bindung: 0.6,
+    begleitung: 'arpeggio',
+  }),
+  // D-Dur wie im Garten, nur heller
+  garten_morgen: fassung({
+    grundton: 62,
+    tempo: 140,
+    welle: 'triangle',
+    filter: 4200,
+    anschlag: 0.01,
+    bindung: 0.8,
+    begleitung: 'nachschlag',
   }),
 }

@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process'
 import { runnerImport } from 'vite'
 
-const LEVELS = [0, 1, 2, 3, 4, 5]
+const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 export async function rechneBaender() {
   const codes = await Promise.all(

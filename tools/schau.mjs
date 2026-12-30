@@ -56,14 +56,14 @@ const profil = (nick, unlocked, punkte) => ({
   nick,
   unlocked,
   wertung: 2,
-  kapitel: [1, 2, 3, 4, 5],
+  kapitel: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
   stars: Object.fromEntries(punkte.map((_, i) => [i, sterne(1 + ((i + nick.length) % 3))])),
   best: Object.fromEntries(punkte.map((p, i) => [i, { score: p, at: i + 1 }]).slice(1)),
 })
 const NEU = null
 const MITTE = stand([profil('Mia', 3, [0, 2406, 2890])])
 const VIELE = stand([
-  profil('Mia', 5, [0, 2406, 2890, 3120, 4015, 5230]),
+  profil('Mia', 10, [0, 2406, 2890, 3120, 4015, 5230, 4120, 4380, 4710, 5020, 6340]),
   profil('Tom', 5, [0, 2210, 2960, 2980, 3890]),
   profil('Grossmami', 3, [0, 1840, 2100]),
   profil('Maximilian12', 4, [0, 1990, 2330, 2510]),
@@ -85,9 +85,15 @@ const zuLevels = async (page) => {
   await knopf(page, 'Spielen').click()
   await ruhe(page, 900)
 }
+/** Tippt auf ein Level; Hinweg und Heimweg stehen auf zwei Seiten der Karte. */
+const waehle = async (page, id) => {
+  const ort = page.locator(`.schirm:not(.geht) [data-level="${id}"]`)
+  if (!(await ort.count())) await knopf(page, id > 5 ? 'Heimweg' : 'Hinweg').click()
+  await ort.click()
+}
 const insLevel = async (page, id) => {
   await zuLevels(page)
-  await page.locator(`.schirm:not(.geht) [data-level="${id}"]`).click()
+  await waehle(page, id)
   await page.waitForFunction(() => window.__ronja.zustand()?.tick > 30, null, { timeout: 30_000 })
 }
 /** Menüwege: Speicherstand und Folge von Schritten; `foto(name)` nimmt auf. */
@@ -136,6 +142,9 @@ const MENUES = {
       await knopf(page, 'Zurück').click()
       await ruhe(page)
       await zuLevels(page)
+      await foto('levelauswahl-heimweg')
+      await knopf(page, 'Hinweg').click()
+      await ruhe(page)
       await foto('levelauswahl-alles')
       await page.getByRole('button', { name: /Spieler wechseln/ }).click()
       await ruhe(page)
@@ -148,12 +157,12 @@ const MENUES = {
   kapitel: [
     {
       ...MITTE,
-      profile: [{ ...MITTE.profile[0], unlocked: 5, stars: { 5: [true, false, false] }, kapitel: [] }],
+      profile: [{ ...MITTE.profile[0], unlocked: 10, stars: { 5: [true, false, false] }, kapitel: [] }],
     },
     async (page, foto) => {
       await zuLevels(page)
-      for (const id of [1, 2, 3, 4, 5]) {
-        await page.locator(`.schirm:not(.geht) [data-level="${id}"]`).click()
+      for (const id of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+        await waehle(page, id)
         await ruhe(page, 1000)
         await foto(`kapitel-${id}`)
         await knopf(page, 'Weiter').click()
@@ -198,6 +207,7 @@ const MENUES = {
   resultat: [OHNE, resultate([1])],
   tutorialfertig: [stand([profil('', 0, [])]), resultate([0])],
   schluss: [VIELE, resultate([5])],
+  heimschluss: [VIELE, resultate([10])],
   hochformat: [
     MITTE,
     async (page, foto) => {
@@ -219,7 +229,7 @@ function resultate(ids) {
         },
         [id, bandFuer(id)],
       )
-      if (id === 5) {
+      if (id === 5 || id === 10) {
         await page.locator('.geschichte').waitFor({ timeout: 60_000 })
         await ruhe(page, 1000)
         await foto('schlussbild')
@@ -243,7 +253,20 @@ function haltepunkte(id, jedeStrecke) {
   const band = bandFuer(id)
   const punkte = []
   const gesehen = new Set()
-  const nach = { sprung: 12, pirouette: 9, ko: 10, checkpoint: 32, sofa: 14, kissen: 12 }
+  const nach = {
+    sprung: 12,
+    pirouette: 9,
+    ko: 10,
+    checkpoint: 32,
+    sofa: 14,
+    kissen: 12,
+    schlitten: 30,
+    leine: 10,
+    leine_hoch: 14,
+    leuchten: 14,
+    sprenger: 14,
+    schneeball: 60,
+  }
   let naechste = 300
   spieleBand(LEVELS[id], band, undefined, (s) => {
     for (const e of s.events)
@@ -331,12 +354,12 @@ for (const [b, h] of GROESSEN) {
   for (const [name, [speicher, tun]] of Object.entries(MENUES)) {
     // Hochformat für sich, sonst wird der Bogen der Menüs riesig.
     const gruppe = name === 'hochformat' ? `hochformat-${b}` : `menue-${b}`
-    if (passt(`${gruppe}-${name}`))
+    if (passt(`${gruppe}-${name}-`))
       auftraege.push({ gruppe, b, h, speicher, tun, zuerst: name === 'schluss' })
   }
-  for (const id of [0, 1, 2, 3, 4, 5]) {
+  for (const id of Object.keys(LEVELS).map(Number)) {
     const gruppe = `level${id}-${b}`
-    if (!passt(gruppe)) continue
+    if (!passt(`${gruppe}-`)) continue
     auftraege.push({
       gruppe,
       b,
@@ -579,7 +602,7 @@ if (passt('notch-844'))
         await foto(`${name}-titel`)
         await zuLevels(page)
         await foto(`${name}-auswahl`)
-        await page.locator('.schirm:not(.geht) [data-level="1"]').click()
+        await waehle(page, 1)
         await page.waitForFunction(() => window.__ronja.zustand()?.tick > 100)
         await foto(`${name}-spiel`)
         await page.evaluate(() => window.dispatchEvent(new Event('blur')))

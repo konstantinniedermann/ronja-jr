@@ -1,6 +1,6 @@
 import { audio } from '../../audio/audio'
 import { punkteTeile, stars, type PunkteArt } from '../../shared/score'
-import { GAST, LETZTES_LEVEL, type LevelDef, type RunResult } from '../../shared/types'
+import { DECKEN_LEVEL, GAST, LETZTES_LEVEL, type LevelDef, type RunResult } from '../../shared/types'
 import { ortBild, ronja, sprite, wenigBewegung } from '../bilder'
 import { h, knopf, spaeter, zahl } from '../dom'
 import { symbol, type SymbolName } from '../symbole'
@@ -45,6 +45,14 @@ export function resultat(o: {
   const alle = erreicht.fehlerfrei && erreicht.kissen
   const { im } = MENUE.orte[level.world]
   const gast = GAST[lauf.level]
+  const titel =
+    lauf.level === DECKEN_LEVEL
+      ? MENUE.finale
+      : lauf.level === LETZTES_LEVEL
+        ? MENUE.finaleHeimweg
+        : alle
+          ? MENUE.perfekt
+          : MENUE.geschafft
 
   const sterne = (['ziel', 'fehlerfrei', 'kissen'] as const).map((art) => {
     const an = erreicht[art]
@@ -97,7 +105,7 @@ export function resultat(o: {
         'h2',
         { id: 'resultat-titel', class: 'schleife' },
         symbol('pfote'),
-        h('span', {}, lauf.level === LETZTES_LEVEL ? MENUE.finale : alle ? MENUE.perfekt : MENUE.geschafft),
+        h('span', {}, titel),
         symbol('pfote'),
       ),
       h('ul', { class: 'ergebnis-sterne' }, ...sterne.map((s) => s.el)),

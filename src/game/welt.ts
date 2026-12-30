@@ -40,7 +40,15 @@ const WETTER: Record<WorldId, { frame: string; n: number; vx: number; vy: number
   bach: { frame: F.funke, n: 12, vx: -10, vy: -10, farben: [0xd8f6ff] },
   dorf: { frame: F.blatt, n: 8, vx: -40, vy: 48, farben: [0x7fae58, 0xd98d3a] },
   berge: { frame: F.schnee, n: 34, vx: -52, vy: 82, farben: [0xffffff] },
+  berge_abend: { frame: F.schnee, n: 16, vx: -24, vy: 46, farben: [0xffe3d6, 0xffffff] },
+  dorf_nacht: { frame: F.funke, n: 14, vx: -8, vy: -6, farben: [0xffe9a8, 0xcfe0ff] },
+  bach_gewitter: { frame: F.tropfen, n: 46, vx: -120, vy: 760, farben: [0xcfe6f5, 0xffffff] },
+  wald_nacht: { frame: F.funke, n: 18, vx: -10, vy: -12, farben: [0xdfff7a, 0xf6ffb0] },
+  garten_morgen: { frame: F.funke, n: 14, vx: -12, vy: -10, farben: [0xfff0c0, 0xffd9c8] },
 }
+
+/** Wetterleuchten am Bach: alle paar Sekunden hellt die Landschaft einmal sanft auf, nie der Boden und nie flackernd. */
+const BLITZ = { alle: 7.5, auf: 0.12, ab: 0.9, hell: 0.34 }
 
 /** Gezeichnete Füllung von Lücken ab der Bodenoberkante, darunter ihre letzte Zeile bis zum Bildrand. */
 class Fuellung {
@@ -99,6 +107,7 @@ export class Welt {
   private wellen: Phaser.GameObjects.TileSprite[] = []
   private readonly wasserLaeufe: { von: number; bis: number; r: number }[] = []
   private readonly wetter: Flocke[]
+  private readonly blitz: Phaser.GameObjects.Image | null = null
   private readonly art: Record<TileArt | 'strom_vor' | 'strom_zurueck', string>
   private readonly aufwind: Aufwind
   readonly stroemung: Stroemung | null
@@ -151,6 +160,15 @@ export class Welt {
     this.deko = streueDeko(level, this.dekoFolgen.length)
     this.sucheWasser()
 
+    if (level.world === 'bach_gewitter' && !ruhig)
+      this.blitz = szene.add
+        .image(0, 0, kunst.ebene(0))
+        .setOrigin(0)
+        .setScrollFactor(0)
+        .setDepth(1.5)
+        .setTint(0xe6eeff)
+        .setTintMode(1) // FILL: nur die Farbe, nicht das Bild
+        .setAlpha(0)
     const w = WETTER[level.world]
     this.wetter = Array.from({ length: ruhig ? 0 : w.n }, (_, i) => ({
       bild: szene.add
@@ -216,6 +234,11 @@ export class Welt {
     for (let c = links; c < links + n; c++) {
       const platz = this.spalten[((c % n) + n) % n]!
       if (platz.c !== c) this.belege(platz, c)
+    }
+    if (this.blitz) {
+      const t = zeit % BLITZ.alle
+      const hell = t < BLITZ.auf ? t / BLITZ.auf : Math.max(0, 1 - (t - BLITZ.auf) / BLITZ.ab)
+      this.blitz.setDisplaySize(a.breite, a.hoehe).setAlpha(zeit < BLITZ.alle ? 0 : hell * BLITZ.hell)
     }
     for (const f of this.fuellungen) f.zeichne(kam, a)
     if (!this.abgrundGezeichnet) this.zeichneAbgruende(kam, a, hub)

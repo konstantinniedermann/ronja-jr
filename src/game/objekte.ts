@@ -2,6 +2,7 @@
 import type Phaser from 'phaser'
 import {
   KLAPPE_ZU,
+  LEUCHTEN_TICKS,
   OFEN_AUS,
   OFEN_WARNUNG,
   SIZE,
@@ -9,10 +10,11 @@ import {
   WASCHMASCHINE_TAKT,
 } from '../sim/constants'
 import { kissenNummer } from '../sim/entities'
-import { GAST, LETZTES_LEVEL, type EntityState, type LevelDef, type SimState } from '../shared/types'
+import { DECKEN_LEVEL, GAST, ortVon, type EntityState, type LevelDef, type SimState } from '../shared/types'
 import type { Ansicht } from './ansicht'
 import { EBENE, type Effekte } from './effekte'
 import { bildNummer, zeigeBild, type Bildfolge, type Kunst } from './kunst'
+import { haengtIn, leineTiefe } from './leine'
 import { flaecheUnter, legeSchatten } from './schatten'
 import { umarmung } from './umarmung'
 import { F, FX } from './zeichen'
@@ -61,14 +63,21 @@ const LEERES_BILD: Bildfolge = { key: [FX], frame: [F.funke], fps: 1, loop: true
 const LEER: Folgen = { ruhe: LEERES_BILD, aktiv: LEERES_BILD, warnung: LEERES_BILD, umarmt: LEERES_BILD }
 const SCHNEESPUR = { winkel: -2.5, weite: 1, tempo: 130, g: 420, dauer: 0.5, gross: 0.34, um: 8 }
 
+/** So viele Ticks vor dem Erlöschen flackern die Äste. */
+const AST_WARNT = 70
+
 const TIEFE: Partial<Record<EntityState['kind'], number>> = {
   checkpoint: EBENE.mensch,
   ziel: EBENE.mensch,
   sofa: EBENE.mensch,
   plattform: EBENE.kachel + 0.5,
+  seerose: EBENE.kachel + 0.5,
+  ast: EBENE.kachel + 0.5,
+  leine: EBENE.mensch,
+  sprenger: EBENE.mensch,
 }
 const GERAETE = new Set<string>(['waschmaschine', 'tumbler', 'geschirrspueler', 'backofen'])
-const MIT_SCHATTEN = new Set<string>([...GERAETE, 'checkpoint', 'schneeball'])
+const MIT_SCHATTEN = new Set<string>([...GERAETE, 'checkpoint', 'schneeball', 'schlitten', 'sprenger'])
 
 export class Objekte {
   private readonly frei: Figur[] = []
@@ -82,7 +91,7 @@ export class Objekte {
   /** Sekunden seit Ankunft am Ziel, -1 davor */
   private feier = -1
   private puff = 0
-  /** Sekunden seit Beginn der Flucht im letzten Level, -1 davor */
+  /** Sekunden seit Beginn der Flucht, wenn Ronja die Decke zurückbekommt, -1 davor */
   private flucht = -1
   /** Kissen aus früheren Läufen, Stelle in `level.entities` */
   private readonly blass = new Set<number>()
@@ -91,6 +100,8 @@ export class Objekte {
   private readonly lehrerFolge: Bildfolge | null = null
   private readonly haufen: Phaser.GameObjects.Image
   private haufenSeit = LIEGT
+  /** Was vom Verfolger wegfliegt: Schnee in den Bergen, sonst Staub des Riesentumblers */
+  private readonly brocken: string
   /** Linke Grenze für das Warnschild */
   private links = 0
 
@@ -105,14 +116,22 @@ export class Objekte {
     gefunden: readonly number[],
   ) {
     this.belegt = level.entities.map(() => null)
+    this.brocken = ortVon(level.world) === 'berge' ? F.schnee : F.staub
     this.folgen = level.entities.map(({ kind }) => {
       if (kind === 'wind') return LEER
       const ruhe = kunst.sprite(kind)
       const mensch = kind === 'checkpoint' || kind === 'ziel'
       return {
         ruhe,
-        aktiv: kind === 'geschirrspueler' || kind === 'backofen' ? kunst.sprite(`${kind}_aktiv`) : ruhe,
-        warnung: kind === 'backofen' ? kunst.sprite('backofen_warnung') : ruhe,
+        aktiv: ['geschirrspueler', 'backofen', 'sprenger'].includes(kind)
+          ? kunst.sprite(`${kind}_aktiv`)
+          : ruhe,
+        warnung:
+          kind === 'backofen'
+            ? kunst.sprite('backofen_warnung')
+            : kind === 'ast'
+              ? kunst.sprite('ast_dunkel')
+              : ruhe,
         umarmt: mensch ? kunst.sprite(`${kind}_umarmt`) : ruhe,
       }
     })
@@ -133,7 +152,7 @@ export class Objekte {
         .setDepth(EBENE.mensch + 0.5)
         .setScale(S)
     }
-    if (level.id === LETZTES_LEVEL) {
+    if (level.id === DECKEN_LEVEL) {
       this.decke = szene.add.image(this.ziel.x + DECKE.start, this.ziel.y, FX).setDepth(EBENE.mensch + 0.6)
       this.deckeFolge = kunst.sprite('decke')
       zeigeBild(this.decke, this.deckeFolge, 0)
@@ -202,7 +221,7 @@ export class Objekte {
     this.haufenSeit = 0
     this.haufen.setPosition(e.x, e.y).setVisible(true)
     const schnee = { tempo: 300, g: 700, dauer: 0.7, um: 30 }
-    this.fx.streue(F.schnee, 14, e.x, e.y - 48, { ...schnee, gross: 0.55 })
+    this.fx.streue(this.brocken, 14, e.x, e.y - 48, { ...schnee, gross: 0.55 })
     this.fx.streue(F.staub, 3, e.x, e.y - 50, { tempo: 170, dauer: 0.4, gross: 0.5, um: 30 })
   }
 
@@ -388,7 +407,7 @@ export class Objekte {
         if (e.phase !== 'aktiv') break
         warnt = 1
         dy = -Math.abs(Math.sin(weg * 0.035)) * 3
-        if (puffen) this.fx.streue(F.schnee, 2, x - 30, y - 6, SCHNEESPUR)
+        if (puffen) this.fx.streue(this.brocken, 2, x - 30, y - 6, SCHNEESPUR)
         break
       }
       case 'sofa': {
@@ -397,6 +416,44 @@ export class Objekte {
         sx = 1 + w * 0.5
         break
       }
+      case 'leine': {
+        const n = folge.frame.length
+        const tief = haengtIn(s, e) ? leineTiefe(s, anteil) : Math.sin(f.wucht * 16) * f.wucht * 0.4
+        nr = Math.round(Math.max(0, Math.min(1, tief)) * (n - 1))
+        break
+      }
+      case 'seerose':
+        dy = this.ruhig ? 0 : Math.sin(zeit * 2.2) * 1.5
+        break
+      case 'ast': {
+        const an = s.leuchten > AST_WARNT || (s.leuchten > 0 && s.leuchten % 16 < 11)
+        folge = an ? folgen.ruhe : folgen.warnung
+        // Beim Aufleuchten springt er kurz auf.
+        const neu = LEUCHTEN_TICKS - s.leuchten
+        if (an && neu < 14 && !this.ruhig) sx = sy = 1 + Math.sin((neu / 14) * Math.PI) * 0.12
+        break
+      }
+      case 'schwarm':
+        dy = this.ruhig ? 0 : Math.sin(zeit * 2.4) * 6
+        sx = sy = s.leuchten > LEUCHTEN_TICKS - 20 ? 1.2 : 1
+        break
+      case 'schlitten':
+        dreh = this.ruhig ? 0 : Math.sin(zeit * 3) * 0.02
+        break
+      case 'sprenger':
+        if (e.phase === 'aktiv') {
+          folge = folgen.aktiv
+          if (f.seit < 0.15) sy = 0.4 + f.seit * 4
+          if (puffen)
+            this.fx.streue(F.tropfen, 1, x, y - 220, { tempo: 190, g: 700, dauer: 0.6, gross: 0.3, um: 26 })
+        } else if (e.phase === 'warnung') {
+          // Es gluckst, gleich kommt der Strahl.
+          dreh = Math.sin(zeit * 34) * 0.07
+          sy = 1.12
+          if (puffen)
+            this.fx.streue(F.tropfen, 2, x, y - 30, { tempo: 120, g: 600, dauer: 0.35, gross: 0.22, um: 6 })
+        }
+        break
       case 'checkpoint':
       case 'ziel':
         this.umarme(f, e, x, y, s, anteil, zeit)

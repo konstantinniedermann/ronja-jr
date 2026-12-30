@@ -5,7 +5,14 @@ import { kachel } from '../sim/entities'
 import { continueRun, createSim, step, toResult } from '../sim/sim'
 import { PUNKTE, serienBonus } from '../shared/score'
 import { SPIEL } from '../ui/texte'
-import { LETZTES_LEVEL, type Input, type LevelDef, type SimEvent, type SimState } from '../shared/types'
+import {
+  DECKEN_LEVEL,
+  ortVon,
+  type Input,
+  type LevelDef,
+  type SimEvent,
+  type SimState,
+} from '../shared/types'
 import { berechneAnsicht, type Ansicht } from './ansicht'
 import { Blende, Ladeanzeige } from './blende'
 import { EBENE, Effekte } from './effekte'
@@ -59,7 +66,7 @@ const AUF = 0.42
 const HALT_KO = 0.05
 const HALT_TREFFER = 0.07
 const ENDE_ZIEL = 1.5
-/** Im letzten Level: Die Geräte fliehen, die Decke fällt. Ein Tipp geht weiter, aber nicht der letzte Sprungtipp. */
+/** Wo es die Decke zurückgibt: Die Geräte fliehen, die Decke fällt. Ein Tipp geht weiter, aber nicht der letzte Sprungtipp. */
 const ENDE_FINALE = 2.3
 const FINALE_MINDESTENS = 0.5
 const ENDE_LEER = 1
@@ -244,7 +251,7 @@ export class SpielSzene extends Phaser.Scene {
     return !this.pausiert && (this.phase === 'laeuft' || this.phase === 'sturz' || this.imFinale)
   }
   private get imFinale(): boolean {
-    return this.phase === 'ende' && this.neu.status === 'ziel' && this.level.id === LETZTES_LEVEL
+    return this.phase === 'ende' && this.neu.status === 'ziel' && this.level.id === DECKEN_LEVEL
   }
   /** Läuft etwas, das eine Pause anhalten kann? */
   get haltbar(): boolean {
@@ -627,8 +634,50 @@ export class SpielSzene extends Phaser.Scene {
         break
       }
       case 'schneeball':
-        fx.streue(F.schnee, 8, x - 20, y - 10, { tempo: 190, g: 500, dauer: 0.6, gross: 0.45, um: 24 })
+        fx.streue(ortVon(this.level.world) === 'berge' ? F.schnee : F.staub, 8, x - 20, y - 10, {
+          tempo: 190,
+          g: 500,
+          dauer: 0.6,
+          gross: 0.45,
+          um: 24,
+        })
         this.kam.wackle(4)
+        break
+      case 'schlitten':
+        ronja.stosse(0.24)
+        fx.streue(ortVon(this.level.world) === 'berge' ? F.schnee : F.staub, 10, e.x - 20, e.y - 6, {
+          winkel: Math.PI + 0.5,
+          weite: 1.2,
+          tempo: 240,
+          g: 420,
+          dauer: 0.6,
+          gross: 0.4,
+        })
+        break
+      case 'schlitten_ende':
+        fx.staub(e.x, e.y, 6, -0.5, 170)
+        break
+      case 'leine':
+        this.objekte.stoss(e.id)
+        ronja.stosse(-0.24)
+        break
+      case 'leine_hoch':
+        this.gehuepft = true
+        ronja.stosse(0.4)
+        fx.streue(F.stern, 9, e.x, e.y - 20, { tempo: 240, dauer: 0.6, gross: 0.34 })
+        break
+      case 'leuchten':
+        fx.streue(F.funke, 14, x, y - 48, {
+          tempo: 260,
+          dauer: 0.8,
+          gross: 0.5,
+          um: 30,
+          farben: [0xdfff7a, 0xffffff],
+        })
+        break
+      case 'sprenger':
+        ronja.stosse(0.3)
+        fx.streue(F.tropfen, 12, e.x, e.y - 10, { tempo: 300, g: 800, dauer: 0.6, gross: 0.34, um: 24 })
         break
       case 'blase':
         this.huelle.stosse(0.3)
@@ -770,7 +819,7 @@ export class SpielSzene extends Phaser.Scene {
 
   /** Im Finale rückt die Welt näher; die Anzeige bleibt, wo sie ist. */
   private fahreHeran(dt: number): void {
-    if (this.seitZiel < 0 || this.level.id !== LETZTES_LEVEL) return
+    if (this.seitZiel < 0 || this.level.id !== DECKEN_LEVEL) return
     this.seitZiel += dt
     const { a, kam } = this
     const p = this.neu.player

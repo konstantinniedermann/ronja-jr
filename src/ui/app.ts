@@ -9,13 +9,13 @@ import {
 import { spielende } from '../gemeinsam/spielende'
 import type { GameHandle, StartGame } from '../game/vertrag'
 import { stars } from '../shared/score'
-import { LETZTES_LEVEL, type LevelDef, type LevelId, type RunResult } from '../shared/types'
+import { DECKEN_LEVEL, LETZTES_LEVEL, type LevelDef, type LevelId, type RunResult } from '../shared/types'
 import { LEVEL_VORGABEN } from '../sim/constants'
 import { benenne, bilanz, eintragen, pruefeNick } from './bestenliste'
-import { ladeKapitelBild, ladeSchluss, ladeVor, wenigBewegung } from './bilder'
+import { ladeHeimwegSchluss, ladeKapitelBild, ladeSchluss, ladeVor, wenigBewegung } from './bilder'
 import { h, knopf, spaeter, zahl } from './dom'
 import { bestenliste } from './screens/bestenliste'
-import { ANFANG, SCHLUSS, geschichte, kapitel } from './screens/geschichte'
+import { ANFANG, HEIMWEG_SCHLUSS, SCHLUSS, geschichte, kapitel } from './screens/geschichte'
 import { levelauswahl } from './screens/levelauswahl'
 import { resultat, type ResultatDaten } from './screens/resultat'
 import { spielerwahl, spitzname } from './screens/spieler'
@@ -270,6 +270,8 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
     zeige(
       levelauswahl({
         profil: aktiv(),
+        // Wer zuletzt auf dem Hinweg war, bleibt dort; sonst gilt der Heimweg, sobald es ihn gibt.
+        heimweg: aktiv().unlocked > DECKEN_LEVEL && (aktuell === 0 || aktuell >= DECKEN_LEVEL),
         ton: tonKnoepfe(),
         zurueck: zeigeTitel,
         bestenliste: () => zeigeBestenliste(zeigeLevels),
@@ -567,7 +569,8 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
     const level = levels[lauf.level]
     const { profil, score, neuerBestwert } = eintragen(aktiv(), lauf, level, Date.now())
     aendere(profil)
-    if (lauf.level === LETZTES_LEVEL) ladeSchluss().catch(() => {})
+    if (lauf.level === DECKEN_LEVEL) ladeSchluss().catch(() => {})
+    if (lauf.level === LETZTES_LEVEL) ladeHeimwegSchluss().catch(() => {})
     else ladeKapitelBild((lauf.level + 1) as LevelId).catch(() => {})
     return (gespeichert = {
       lauf,
@@ -585,8 +588,10 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
     imLauf = false
     spiel?.pause()
     root.classList.remove('spielt')
-    if (lauf.level < LETZTES_LEVEL) return zeigeResultat(daten)
-    const schluss = geschichte([SCHLUSS], () => zeigeResultat(daten))
+    const seite =
+      lauf.level === DECKEN_LEVEL ? SCHLUSS : lauf.level === LETZTES_LEVEL ? HEIMWEG_SCHLUSS : undefined
+    if (!seite) return zeigeResultat(daten)
+    const schluss = geschichte([seite], () => zeigeResultat(daten))
     zeige(schluss, () => zeigeResultat(daten), TIPPSPERRE_NACH_LAUF_MS)
   }
 

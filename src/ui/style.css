@@ -56,6 +56,26 @@
   --welt: #8fabdf;
   --welt-hell: #a8c0ea;
 }
+[data-welt='berge_abend'] {
+  --welt: #d9829a;
+  --welt-hell: #f0a58f;
+}
+[data-welt='dorf_nacht'] {
+  --welt: #3f4f8c;
+  --welt-hell: #5768a8;
+}
+[data-welt='bach_gewitter'] {
+  --welt: #56788c;
+  --welt-hell: #6d92a6;
+}
+[data-welt='wald_nacht'] {
+  --welt: #2f6470;
+  --welt-hell: #417e87;
+}
+[data-welt='garten_morgen'] {
+  --welt: #f0a98c;
+  --welt-hell: #f8c4a4;
+}
 
 *,
 *::before,
@@ -753,6 +773,19 @@ input {
 .spur.an {
   fill: var(--tinte);
   opacity: 1;
+}
+/* Auf der Nachtkarte sind helle Pfoten besser zu sehen. */
+.karte.nacht .spur {
+  fill: #cfdcff;
+}
+.karte.nacht .spur.an {
+  fill: #ffe27a;
+}
+.ort.daheim {
+  cursor: default;
+}
+.ort.daheim.fern .ort-foto {
+  filter: brightness(0.75);
 }
 .orte li {
   position: absolute;

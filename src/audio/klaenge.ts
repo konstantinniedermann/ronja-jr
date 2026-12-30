@@ -81,6 +81,29 @@ export function klang(art: SimEvent['type'], t: number, stufe: number): Ton[] {
       ]
     case 'schneeball':
       return [rauschen(0, 0.7, 'lowpass', 500, 0.4), ton(0, 0.7, 'triangle', 170, 0.35, { gleit: [240] })]
+    case 'schlitten':
+      // Glöckchen und Fahrtwind
+      return [
+        ...[1568, 1976, 1568, 2349].map((f, i) => ton(i * 0.09, 0.14, 'sine', f, 0.22)),
+        rauschen(0, 0.6, 'bandpass', 900, 0.22),
+      ]
+    case 'schlitten_ende':
+      return [rauschen(0, 0.22, 'highpass', 1400, 0.22), ton(0, 0.14, 'triangle', 300 * v, 0.3)]
+    case 'leine':
+      // gibt nach
+      return [ton(0, 0.3, 'triangle', 420 * v, 0.35, { gleit: [190 * v] })]
+    case 'leine_hoch':
+      return [
+        ton(0, 0.5, 'sine', 240 * v, 0.45, { gleit: [1500 * v] }),
+        ton(0.08, 0.3, 'triangle', 784, 0.25),
+      ]
+    case 'leuchten':
+      return [1047, 1319, 1568, 2093].map((f, i) => ton(i * 0.07, 0.35, 'sine', f, 0.24))
+    case 'sprenger':
+      return [
+        rauschen(0, 0.55, 'highpass', 2200, 0.26),
+        ton(0, 0.45, 'sine', 300 * v, 0.3, { gleit: [900 * v] }),
+      ]
     case 'blase':
       return [587, 740, 880].map((f, i) => ton(i * 0.1, 0.3, 'sine', f, 0.35))
     case 'gerettet':

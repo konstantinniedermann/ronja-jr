@@ -1,6 +1,8 @@
 // Alle Texte im Spiel. Hochdeutsch mit «ss», keine Emojis.
 // Je Bereich ein Block, damit Levels, Darstellung und Menüs sich nicht in die Quere kommen.
 
+import type { WorldId } from '../shared/types'
+
 /** Einblendungen im Level, Schlüssel = Hint.textKey. */
 export const HINWEISE: Record<string, string> = {
   tippen: 'Tippen, um zu springen!',
@@ -59,6 +61,7 @@ export const MENUE = {
   drehen: 'Bitte Handy drehen',
   drehenHilfe: 'Dreht sich nichts? Ausrichtungssperre ausschalten.',
 
+  /** `kurz` steht, wo wenig Platz ist. */
   orte: {
     haus: { name: 'Haus', im: 'im Haus' },
     garten: { name: 'Garten', im: 'im Garten' },
@@ -66,12 +69,12 @@ export const MENUE = {
     bach: { name: 'Bach', im: 'am Bach' },
     dorf: { name: 'Dorf', im: 'im Dorf' },
     berge: { name: 'Berge', im: 'in den Bergen' },
-    berge_abend: { name: 'Berge im Abendrot', im: 'in den Bergen im Abendrot' },
-    dorf_nacht: { name: 'Dorf bei Nacht', im: 'im Dorf bei Nacht' },
-    bach_gewitter: { name: 'Bach im Gewitter', im: 'am Bach im Gewitter' },
+    berge_abend: { name: 'Abendrot', kurz: 'Abendrot', im: 'in den Bergen im Abendrot' },
+    dorf_nacht: { name: 'Nachtdorf', kurz: 'Nachtdorf', im: 'im Dorf bei Nacht' },
+    bach_gewitter: { name: 'Gewitterbach', kurz: 'Gewitter', im: 'am Bach im Gewitter' },
     wald_nacht: { name: 'Nachtwald', im: 'im Nachtwald' },
-    garten_morgen: { name: 'Garten am Morgen', im: 'im Garten am Morgen' },
-  },
+    garten_morgen: { name: 'Morgengarten', kurz: 'Morgen', im: 'im Garten am Morgen' },
+  } as Record<WorldId, { name: string; im: string; kurz?: string }>,
 
   /** Drei Bilder am Anfang, eines am Schluss. */
   bilder: [
@@ -93,9 +96,14 @@ export const MENUE = {
     9: 'Stockdunkel! Gaius flüstert: «Die Glühwürmchen zeigen dir den Weg.»',
     10: 'Die Sonne geht auf! Hera ruft: «Durch den Rasensprenger, gleich bist du daheim!»',
   },
+  /** Nach Level 10 */
+  heimwegSchluss: 'Den Geräten war bloss kalt! Unter der Decke ist Platz für alle. Gute Nacht, Ronja.',
   bildNr: (n: number, von: number) => `Bild ${n} von ${von}`,
 
   wohin: 'Wohin gehts?',
+  heimweg: 'Heimweg',
+  hinweg: 'Hinweg',
+  daheim: 'Daheim',
   level: (nr: number, ort: string) => (nr === 0 ? `Tutorial, ${ort}` : `Level ${nr}, ${ort}`),
   sterneVon3: (n: number) => `${n} von 3 Sternen`,
   gesperrt: 'noch gesperrt',
@@ -119,6 +127,7 @@ export const MENUE = {
   geschafft: 'Geschafft!',
   perfekt: 'Perfekt!',
   finale: 'Decke gerettet!',
+  finaleHeimweg: 'Endlich daheim!',
   gastFreut: (name: string) => `${name} wedelt dir zu`,
   stern: { ziel: 'Am Ziel', fehlerfrei: 'Fehlerfrei', kissen: 'Alle Kissen' },
   kissenGefunden: (n: number) => `${n} von 3 Kissen gefunden`,
@@ -164,7 +173,7 @@ export const MENUE = {
     zeichen: 'Das geht nicht: Nimm nur Buchstaben und Zahlen.',
   },
 
-  dank: 'Danke fürs Mitrennen! Ronja kuschelt wieder in ihrer Decke.',
+  dank: 'Danke fürs Mitrennen! Ronja ist daheim und kuschelt mit allen unter ihrer Decke.',
 }
 
 /** Das andere Spiel mit Ronja, am Schluss empfohlen */

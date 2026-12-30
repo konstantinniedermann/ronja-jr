@@ -1,7 +1,8 @@
 // Welche Bilddateien ein Level braucht. Das Manifest darf unvollständig sein.
 import {
+  DECKEN_LEVEL,
   GAST,
-  LETZTES_LEVEL,
+  ortVon,
   type DogAtlas,
   type EntityKind,
   type LevelDef,
@@ -28,6 +29,8 @@ const ZUSATZ: Partial<Record<EntityKind, readonly string[]>> = {
   checkpoint: ['_umarmt'],
   ziel: ['_umarmt'],
   schneeball: ['_ko'],
+  ast: ['_dunkel'],
+  sprenger: ['_aktiv'],
 }
 export const HUD_BILDER = [
   'herz',
@@ -38,10 +41,9 @@ export const HUD_BILDER = [
   'pause',
 ] as const satisfies readonly UiArt[]
 
-/** `<name>_<welt>` geht vor, wenn es das gibt. */
+/** `<name>_<welt>` geht vor, wenn es das gibt, dann `<name>_<ort>`: Auf dem Heimweg gelten Winterkleider und Möbel des Orts. */
 export function variante(sprites: ManifestTeil['sprites'], name: string, welt: WorldId): string {
-  const eigen = `${name}_${welt}`
-  return sprites?.[eigen] ? eigen : name
+  return [`${name}_${welt}`, `${name}_${ortVon(welt)}`].find((n) => sprites?.[n]) ?? name
 }
 
 /** Alle Figuren und Dinge, die in diesem Level vorkommen. */
@@ -54,12 +56,12 @@ export function spriteNamen(level: LevelDef): string[] {
     namen.add(e.kind)
     for (const z of ZUSATZ[e.kind] ?? []) namen.add(e.kind + z)
   }
-  if (level.id === LETZTES_LEVEL) namen.add('decke')
+  if (level.id === DECKEN_LEVEL) namen.add('decke')
   return [...namen]
 }
 
 export const hundAtlas = (m: ManifestTeil, welt: WorldId): DogAtlas | undefined =>
-  welt === 'bach' ? (m.ronjaWeste ?? m.ronja) : m.ronja
+  ortVon(welt) === 'bach' ? (m.ronjaWeste ?? m.ronja) : m.ronja
 
 export function bedarf(m: ManifestTeil, level: LevelDef): { atlanten: string[]; bilder: string[] } {
   const welt = m.worlds?.[level.world]
