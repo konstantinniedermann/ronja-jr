@@ -121,7 +121,7 @@ export class Welt {
     private readonly level: LevelDef,
     kunst: Kunst,
     /** Das Gerät wünscht wenig Bewegung: kein Wetter, Wind und Strömung stehen. */
-    ruhig: boolean,
+    private readonly ruhig: boolean,
   ) {
     const ebene = (i: number) =>
       szene.add.tileSprite(0, 0, 16, 16, kunst.ebene(i)).setOrigin(0).setScrollFactor(0).setDepth(i)
