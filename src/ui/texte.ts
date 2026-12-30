@@ -97,7 +97,7 @@ export const MENUE = {
     10: 'Die Sonne geht auf! Hera ruft: «Durch den Rasensprenger, gleich bist du daheim!»',
   },
   /** Nach Level 10 */
-  heimwegSchluss: 'Den Geräten war bloss kalt! Unter der Decke ist Platz für alle. Gute Nacht, Ronja.',
+  heimwegSchluss: 'Den Geräten war bloss kalt! Die Decke reicht für alle, schlaf gut, Ronja.',
   bildNr: (n: number, von: number) => `Bild ${n} von ${von}`,
 
   wohin: 'Wohin gehts?',

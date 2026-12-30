@@ -71,12 +71,19 @@ export function bestenliste(o: {
       h('span', { class: 'rang' }, String(rang)),
     )
 
+  /** Holt den gewählten Reiter in die Mitte der Leiste, erst wenn sie im Bild steht und Masse hat. */
+  function rolleHin(r: HTMLElement) {
+    requestAnimationFrame(() => {
+      leiste.scrollLeft = r.offsetLeft - (leiste.clientWidth - r.offsetWidth) / 2
+    })
+  }
+
   function zeige(ansicht: Ansicht) {
     for (const [i, a] of ANSICHTEN.entries()) {
       reiter[i]!.setAttribute('aria-selected', String(a === ansicht))
       reiter[i]!.tabIndex = a === ansicht ? 0 : -1
     }
-    reiter[ANSICHTEN.indexOf(ansicht)]!.scrollIntoView?.({ block: 'nearest', inline: 'center' })
+    rolleHin(reiter[ANSICHTEN.indexOf(ansicht)]!)
     el.dataset.welt = ansicht === 'gesamt' ? 'haus' : LEVEL_VORGABEN[ansicht]!.world
     const raenge = rangliste(o.stand, ansicht)
     if (!raenge.length) {

@@ -84,6 +84,8 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
   let aktuell: LevelId = 0
   let ladevorgang = 0
   let nachNameGefragt = false
+  /** Zuletzt gezeigte Seite der Karte. Ohne Angabe gilt der Heimweg, sobald es ihn gibt. */
+  let kartenseite: 'hinweg' | 'heimweg' | undefined
 
   // --- Bildschirme und Zurück-Taste ---------------------------------------------------------------
   let schirm: HTMLElement | undefined
@@ -274,8 +276,8 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
     zeige(
       levelauswahl({
         profil: aktiv(),
-        // Wer zuletzt auf dem Hinweg war, bleibt dort; sonst gilt der Heimweg, sobald es ihn gibt.
-        heimweg: aktiv().unlocked > DECKEN_LEVEL && (aktuell === 0 || aktuell >= DECKEN_LEVEL),
+        heimweg: aktiv().unlocked > DECKEN_LEVEL && kartenseite !== 'hinweg',
+        gewechselt: (heimweg) => (kartenseite = heimweg ? 'heimweg' : 'hinweg'),
         ton: tonKnoepfe(),
         zurueck: zeigeTitel,
         bestenliste: () => zeigeBestenliste(zeigeLevels),
@@ -295,6 +297,7 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
         stand,
         waehle: (nr) => {
           storage.update({ aktiv: nr })
+          kartenseite = undefined
           zeigeLevels()
         },
         neu: () => frageName(zeigeLevels, zeigeSpieler),
@@ -414,6 +417,7 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
     const nr = ++ladevorgang
     const gilt = () => nr === ladevorgang
     aktuell = id
+    kartenseite = id > DECKEN_LEVEL ? 'heimweg' : 'hinweg'
     const schirmHier = laden(id, zeigeLevels)
     zeige(schirmHier.el, zeigeLevels)
     const mindestens = new Promise((r) => setTimeout(r, spiel ? UEBERGANG_MS : LADEN_MIN_MS))
@@ -573,7 +577,10 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
     const level = levels[lauf.level]
     const { profil, score, neuerBestwert } = eintragen(aktiv(), lauf, level, Date.now())
     aendere(profil)
-    if (lauf.level === DECKEN_LEVEL) ladeSchluss().catch(() => {})
+    if (lauf.level === DECKEN_LEVEL) {
+      kartenseite = 'heimweg'
+      ladeSchluss().catch(() => {})
+    }
     if (lauf.level === LETZTES_LEVEL) ladeHeimwegSchluss().catch(() => {})
     else ladeKapitelBild((lauf.level + 1) as LevelId).catch(() => {})
     return (gespeichert = {

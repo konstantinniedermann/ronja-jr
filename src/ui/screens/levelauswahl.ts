@@ -31,6 +31,7 @@ export function levelauswahl(o: {
   profil: Profil
   /** Zuerst den Heimweg zeigen */
   heimweg: boolean
+  gewechselt(heimweg: boolean): void
   ton: HTMLElement
   zurueck(): void
   bestenliste(): void
@@ -134,11 +135,18 @@ export function levelauswahl(o: {
     titel.textContent = heimweg ? MENUE.heimweg : MENUE.wohin
     if (profil.unlocked > DECKEN_LEVEL)
       wechsel.replaceChildren(
-        knopf(heimweg ? MENUE.hinweg : MENUE.heimweg, () => zeige(!heimweg), {
-          symbol: heimweg ? 'zurueck' : 'weiter',
-          art: 'haupt',
-          klasse: 'klein',
-        }),
+        knopf(
+          heimweg ? MENUE.hinweg : MENUE.heimweg,
+          () => {
+            o.gewechselt(!heimweg)
+            zeige(!heimweg)
+          },
+          {
+            symbol: heimweg ? 'zurueck' : 'weiter',
+            art: 'haupt',
+            klasse: 'klein',
+          },
+        ),
       )
   }
   zeige(o.heimweg)

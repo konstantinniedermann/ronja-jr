@@ -206,6 +206,8 @@ describe('storage', () => {
       profile: [
         neu({
           nick: 'Mia',
+          // Die ungültige Freischaltung ergibt sich aus den Sternen.
+          unlocked: 2,
           stars: { 1: [true, false, false] },
           best: { 1: gut },
           kissen: { 1: [0, 2] },
@@ -230,6 +232,37 @@ describe('storage', () => {
       speicherAttrappe(stand(unlocked, stars))
       expect((await ladeStorage()).get().profile[0]!.unlocked).toBe(erwartet)
     }
+  })
+
+  it('ein offener Tab ohne Heimweg nimmt niemandem den Heimweg weg', async () => {
+    const attrappe = speicherAttrappe()
+    const voll = [true, true, true] as [boolean, boolean, boolean]
+    const mia = neu({
+      nick: 'Mia',
+      unlocked: 8,
+      stars: { 5: voll, 6: voll, 7: [true, false, false] },
+      best: { 5: { score: 50, at: 1 }, 6: { score: 60, at: 2 }, 7: { score: 70, at: 3 } },
+      kissen: { 5: [0, 1, 2], 6: [0, 1, 2], 7: [1] },
+      kapitel: [5, 6, 7, 8],
+    })
+    const tom = neu({ nick: 'Tom', unlocked: 2 })
+    ;(await ladeStorage()).update({ profile: [mia, tom] })
+    // So schreibt die Fassung mit den Levels 0 bis 5: Fremde Levels fallen weg, `unlocked: 8` gilt als ungültig.
+    const nur5 = (w: object) => Object.fromEntries(Object.entries(w).filter(([id]) => Number(id) <= 5))
+    const s = JSON.parse(attrappe.daten.get('ronja')!) as { profile: Profil[] }
+    s.profile = s.profile.map((p) => ({
+      ...p,
+      unlocked: p.unlocked > 5 ? 0 : p.unlocked,
+      stars: nur5(p.stars),
+      best: nur5(p.best),
+      kissen: nur5(p.kissen),
+      kapitel: p.kapitel.filter((id) => id <= 5),
+    }))
+    attrappe.daten.set('ronja', JSON.stringify(s))
+    const storage = await ladeStorage()
+    expect(storage.get().profile).toEqual([mia, tom])
+    storage.update({ musik: false })
+    expect((await ladeStorage()).get().profile).toEqual([mia, tom])
   })
 
   it('lässt aktiv auf demselben Profil, wenn davor Unsinn wegfällt', async () => {

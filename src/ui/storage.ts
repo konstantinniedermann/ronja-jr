@@ -1,5 +1,5 @@
 // Spielstand auf dem Gerät. Ist localStorage gesperrt oder voll, gilt der Stand im RAM.
-import { DECKEN_LEVEL, type LevelId } from '../shared/types'
+import { DECKEN_LEVEL, LETZTES_LEVEL, type LevelId } from '../shared/types'
 import { GEWERTET, neuesProfil, nickSchluessel, saeubereNick } from './bestenliste'
 
 export type Bestwerte = Partial<Record<LevelId, { score: number; at: number }>>
@@ -27,6 +27,11 @@ export interface Save {
 }
 
 const SCHLUESSEL = 'ronja'
+/**
+ * Zweitschrift der Levels ab 6 je Name. Ein noch offener Tab der Fassung ohne Heimweg streicht sie sonst beim
+ * Speichern; diesen Schlüssel kennt er nicht.
+ */
+const HEIMWEG_SCHLUESSEL = 'ronja-heimweg'
 const LEVELS: readonly LevelId[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const KISSEN: readonly number[] = [0, 1, 2]
 
@@ -75,8 +80,10 @@ function leseProfil(roh: Felder, gemerkt?: Profil): Profil {
     )
     if (kissen.length > 0) p.kissen[id] = kissen
   }
-  // Früher war hier Schluss: Wer die Decke schon hat, darf gleich auf den Heimweg.
-  if (p.stars[DECKEN_LEVEL]?.[0] && p.unlocked === DECKEN_LEVEL) p.unlocked = (DECKEN_LEVEL + 1) as LevelId
+  // Nach jedem geschafften Level ist das nächste offen. So kommt auf den Heimweg, wer Level 5 schon früher geschafft
+  // hat, und eine Freischaltung, die eine alte Fassung nicht kennt und verwirft, ist gleich wieder da.
+  for (const id of LEVELS)
+    if (p.stars[id]?.[0]) p.unlocked = Math.min(LETZTES_LEVEL, Math.max(p.unlocked, id + 1)) as LevelId
   const best = leseBestwerte(roh.best)
   const bestAlt = neu ? leseBestwerte(roh.bestAlt) : (vorher?.bestAlt ?? best)
   p.best = neu ? best : (vorher?.best ?? {})
@@ -84,6 +91,36 @@ function leseProfil(roh: Felder, gemerkt?: Profil): Profil {
   const kapitel = Array.isArray(roh.kapitel) ? roh.kapitel : (vorher?.kapitel ?? [])
   p.kapitel = GEWERTET.filter((id) => kapitel.includes(id))
   return p
+}
+
+const HEIMWEG = LEVELS.filter((id) => id > DECKEN_LEVEL)
+type Heimweg = Pick<Profil, 'stars' | 'best' | 'kissen' | 'kapitel'>
+
+function heimwegVon(p: Profil): Heimweg {
+  const nur = <T>(werte: Partial<Record<LevelId, T>>) =>
+    Object.fromEntries(HEIMWEG.flatMap((id) => (werte[id] === undefined ? [] : [[id, werte[id]]])))
+  return {
+    stars: nur(p.stars),
+    best: nur(p.best),
+    kissen: nur(p.kissen),
+    kapitel: p.kapitel.filter((id) => id > DECKEN_LEVEL),
+  }
+}
+
+/** Ergänzt, was im Spielstand fehlt. Was dort steht, geht vor. */
+function mitHeimweg(roh: Felder, zweitschrift: unknown): Felder {
+  const name = nickSchluessel(typeof roh.nick === 'string' ? saeubereNick(roh.nick) : '')
+  const h = istObjekt(zweitschrift) ? zweitschrift[name] : undefined
+  if (!istObjekt(h)) return roh
+  const felder = (w: unknown) => (istObjekt(w) ? w : {})
+  const liste = (w: unknown): unknown[] => (Array.isArray(w) ? w : [])
+  return {
+    ...roh,
+    stars: { ...felder(h.stars), ...felder(roh.stars) },
+    best: { ...felder(h.best), ...felder(roh.best) },
+    kissen: { ...felder(h.kissen), ...felder(roh.kissen) },
+    kapitel: [...liste(h.kapitel), ...liste(roh.kapitel)],
+  }
 }
 
 /** Dasselbe Profil im gemerkten Stand; das namenlose kann inzwischen anderswo einen Namen bekommen haben. */
@@ -94,7 +131,7 @@ function findeProfil(s: Save | undefined, nick: unknown, platz: number): Profil 
 }
 
 /** Prüft die Form Feld für Feld; was nicht passt, bekommt den Standardwert. */
-function leseStand(roh: unknown, gemerkt?: Save): Save {
+function leseStand(roh: unknown, gemerkt?: Save, zweitschrift?: unknown): Save {
   const s = leer()
   if (!istObjekt(roh) || roh.version !== 1) return s
   // Früher gab es nur einen Schalter für beides.
@@ -105,7 +142,7 @@ function leseStand(roh: unknown, gemerkt?: Save): Save {
   let aktiv: string | undefined
   for (const [i, eintrag] of (Array.isArray(roh.profile) ? roh.profile : []).entries()) {
     if (!istObjekt(eintrag)) continue
-    const p = leseProfil(eintrag, findeProfil(gemerkt, eintrag.nick, i))
+    const p = leseProfil(mitHeimweg(eintrag, zweitschrift), findeProfil(gemerkt, eintrag.nick, i))
     const name = nickSchluessel(p.nick)
     if (!profile.has(name)) profile.set(name, p)
     if (i === roh.aktiv) aktiv = name
@@ -132,7 +169,7 @@ function lies(): Save {
     return (stand ??= leer())
   }
   try {
-    stand = leseStand(JSON.parse(text ?? 'null'), stand)
+    stand = leseStand(JSON.parse(text ?? 'null'), stand, liesZweitschrift())
   } catch {
     stand = leer()
   }
@@ -144,6 +181,14 @@ function lies(): Save {
   }
   merkeSpieler(stand)
   return stand
+}
+
+function liesZweitschrift(): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(HEIMWEG_SCHLUESSEL) ?? 'null')
+  } catch {
+    return undefined
+  }
 }
 
 function merkeSpieler(s: Save): void {
@@ -173,6 +218,13 @@ export const storage = {
       // `sound` ist nur für noch offene Tabs der ersten Fassung: Sonst schalteten sie den Ton wieder ein.
       const sound = stand.musik || stand.geraeusche
       localStorage.setItem(SCHLUESSEL, JSON.stringify({ ...stand, sound }))
+      if (stand.profile.some((p) => p.unlocked > DECKEN_LEVEL))
+        localStorage.setItem(
+          HEIMWEG_SCHLUESSEL,
+          JSON.stringify(
+            Object.fromEntries(stand.profile.map((p) => [nickSchluessel(p.nick), heimwegVon(p)])),
+          ),
+        )
       ungesichert = false
     } catch {
       // Privater Modus oder Speicher voll: Der Fortschritt gilt für diese Sitzung.
