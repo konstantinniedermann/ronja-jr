@@ -81,10 +81,12 @@ describe('eintragen', () => {
     })
   })
 
-  it('schaltet höchstens Level 5 frei und nie zurück', () => {
+  it('schaltet höchstens Level 10 frei und nie zurück', () => {
     const fuenf = eintragen(neuesProfil('Mia'), lauf({ level: 5 }), level(5), 1)
-    expect(fuenf.profil.unlocked).toBe(5)
-    expect(eintragen(fuenf.profil, lauf(), level(1), 2).profil.unlocked).toBe(5)
+    expect(fuenf.profil.unlocked).toBe(6)
+    const zehn = eintragen(fuenf.profil, lauf({ level: 10 }), level(10), 2)
+    expect(zehn.profil.unlocked).toBe(10)
+    expect(eintragen(zehn.profil, lauf(), level(1), 3).profil.unlocked).toBe(10)
   })
 
   it('wertet das Tutorial nicht, gibt aber Sterne und Freischaltung', () => {
@@ -196,7 +198,7 @@ describe('bilanz', () => {
       ...profil('Mia', { 1: { score: 1200, at: 1 }, 5: { score: 300, at: 2 } }),
       stars: { 0: [true, true, true], 1: [true, false, true], 5: [true, true, true] },
     }
-    expect(bilanz(p)).toEqual({ sterne: { hat: 5, von: 15 }, punkte: 1500 })
-    expect(bilanz(neuesProfil())).toEqual({ sterne: { hat: 0, von: 15 }, punkte: 0 })
+    expect(bilanz(p)).toEqual({ sterne: { hat: 5, von: 30 }, punkte: 1500 })
+    expect(bilanz(neuesProfil())).toEqual({ sterne: { hat: 0, von: 30 }, punkte: 0 })
   })
 })

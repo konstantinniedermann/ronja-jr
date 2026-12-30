@@ -257,7 +257,7 @@ test('nach dem ersten Laden ohne Netz: alle Levels spielbar, Level 1 speichert',
   await page.waitForFunction(() => window.__ronja)
   expect(await gespeichert()).toBe(punkte)
   // Auch nie besuchte Levels sind da.
-  for (const id of [0, 2, 3, 4, 5] as const) {
+  for (const id of [0, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const) {
     await page.evaluate((l) => window.__ronja!.spieleBand(l, []), id)
     await page.waitForFunction(() => (window.__ronja!.zustand()?.tick ?? 0) > 5)
   }

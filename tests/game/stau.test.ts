@@ -15,7 +15,7 @@ function stufe(l: LevelDef): { x: number; y: number } | null {
   return null
 }
 
-describe.each([0, 1, 2, 3, 4, 5] as LevelId[])('Level %i', (id) => {
+describe.each([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as LevelId[])('Level %i', (id) => {
   const l: LevelDef = { ...LEVELS[id], entities: [], hints: [] }
   const ort = stufe(l)
   test.skipIf(!ort)('Hinweis nach zwei Sekunden an der Stufe, nach zu kurzem Sprung ein anderer', () => {

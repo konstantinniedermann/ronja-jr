@@ -67,12 +67,6 @@ def gewitter():
         x, z, g = (i + r.random() * 0.6) * W / 16, r.uniform(4.1, 4.95), r.uniform(0.5, 0.85)
         klumpen([(x + dx * g, 57 - i * 0.02, z + dz * g, (g * q, 0.1, g * q * 0.62)) for dx, dz, q in ((-0.5, 0, 0.5), (0, 0.12, 0.62), (0.5, -0.03, 0.5))],
                 stoff(r.choice(("#46566a", "#526278", "#3c4b5e")), schatten=0.86, grenze=-0.1), koernung=0.06, linie=0)
-    for x, start in ((2.3, 1), (7.4, 5)):
-        q = random.Random(start)
-        p = [(x, 4.1)]
-        while p[-1][1] > 2.2:
-            p.append((p[-1][0] + q.uniform(-0.28, 0.24), p[-1][1] - q.uniform(0.2, 0.36)))
-        rohr([(a, 56, b) for a, b in p], [0.03 * (1 - 0.7 * k / len(p)) for k in range(len(p))], stoff("#f6f3ff", matt=True), linie=0, je=1)
 
 
 def morgen():

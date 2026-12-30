@@ -4,12 +4,12 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { HUD_BILDER, spriteNamen, variante } from '../../src/game/bedarf'
 import { LEVELS } from '../../src/levels/index'
-import { GAST, type LevelId, type Manifest } from '../../src/shared/types'
+import { GAST, ortVon, type LevelId, type Manifest } from '../../src/shared/types'
 
 const ORDNER = join(import.meta.dirname, '../../public/assets')
 const lies = (pfad: string) => JSON.parse(readFileSync(join(ORDNER, pfad), 'utf8'))
 const m: Manifest = lies('manifest.json')
-const IDS: LevelId[] = [0, 1, 2, 3, 4, 5]
+const IDS: LevelId[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const GERAETE = ['waschmaschine', 'tumbler', 'geschirrspueler', 'backofen']
 
 const atlanten = new Map<string, Set<string>>()
@@ -34,7 +34,7 @@ it('jede Bilddatei im Manifest existiert', () => {
       ...(w.abgrund ? [w.abgrund] : []),
       ...(w.senke ? [w.senke] : []),
     ]),
-    ...[m.titel, m.schlussGrund, m.karte].filter((d) => d !== undefined),
+    ...[m.titel, m.schlussGrund, m.karte, m.karteNacht, m.heimwegSchluss].filter((d) => d !== undefined),
     ...Object.values(m.orte),
     ...m.story,
     ...Object.values(m.kapitel ?? {}),
@@ -68,16 +68,16 @@ it('der Schneeball rollt in acht Bildern und zerplatzt', () => {
   expect(m.sprites).toHaveProperty('schneeball_ko')
 })
 
-it('der Bach hat Kacheln für beide Strömungen, sonst keine Welt', () => {
+it('der Bach hat bei jedem Wetter Kacheln für beide Strömungen, sonst keine Welt', () => {
   for (const [name, welt] of Object.entries(m.worlds))
     for (const art of ['strom_vor', 'strom_zurueck'] as const)
-      expect(Boolean(welt.tiles[art]), `${name} ${art}`).toBe(name === 'bach')
+      expect(Boolean(welt.tiles[art]), `${name} ${art}`).toBe(name.startsWith('bach'))
   expect(m.worlds.bach.tiles.strom_vor).not.toBe(m.worlds.bach.tiles.strom_zurueck)
 })
 
-it('vor den Levels 1 bis 5 steht je ein eigenes Kapitelbild', () => {
-  expect(Object.keys(m.kapitel ?? {})).toEqual(['1', '2', '3', '4', '5'])
-  expect(new Set(Object.values(m.kapitel!)).size).toBe(5)
+it('vor den Levels 1 bis 10 steht je ein eigenes Kapitelbild', () => {
+  expect(Object.keys(m.kapitel ?? {})).toEqual(IDS.slice(1).map(String))
+  expect(new Set(Object.values(m.kapitel!)).size).toBe(10)
 })
 
 it('die Menüs haben Fensterbild, Gäste und alle Symbole', () => {
@@ -107,6 +107,8 @@ it('jedes Gerät hat ein k.o.-Bild, die gefährlichen auch ihre Phasen', () => {
 
 describe.each(IDS)('Level %i', (id) => {
   const level = LEVELS[id]
+  // Auf dem Heimweg gelten Kleider und Möbel des Ortes.
+  const ort = ortVon(level.world)
   const welt = m.worlds[level.world]
   it('hat jedes Ding und jede Umarmung', () => {
     const fehlt = spriteNamen(level).filter((n) => !m.sprites[variante(m.sprites, n, level.world)])
@@ -117,8 +119,8 @@ describe.each(IDS)('Level %i', (id) => {
       const wartet = variante(m.sprites, mensch, level.world)
       const umarmt = variante(m.sprites, `${mensch}_umarmt`, level.world)
       // Eigene Kleider oder Möbel (Winter, Sofa) gelten auch in der Umarmung, am Bach dazu Ronjas Schwimmweste.
-      const eigen = wartet !== mensch || level.world === 'bach'
-      expect(umarmt).toBe(eigen ? `${mensch}_umarmt_${level.world}` : `${mensch}_umarmt`)
+      const eigen = wartet !== mensch || ort === 'bach'
+      expect(umarmt).toBe(eigen ? `${mensch}_umarmt_${ort}` : `${mensch}_umarmt`)
     }
   })
   it('hat Ebenen, Kacheln, Klippenränder, Zierde und Vorschaubild', () => {

@@ -36,13 +36,16 @@ test('Senke neben Abgrund, auch am Rand des Levels', () => {
   })
 })
 
-test.each([0, 1, 2, 3, 4, 5] as LevelId[])('Level %i: Abgrund und Senke überschneiden sich nie', (id) => {
-  const l = LEVELS[id]
-  const { abgruende, senken } = luecken(l)
-  for (let c = 0; c < l.width; c++) {
-    const drin = (liste: typeof senken) => liste.some(({ von, bis }) => c >= von && c < bis)
-    const unten = kachel(l, ROWS - 1, c)
-    expect(drin(abgruende)).toBe(!fest(unten) && unten !== 'wasser')
-    if (drin(senken)) expect(drin(abgruende)).toBe(false)
-  }
-})
+test.each([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as LevelId[])(
+  'Level %i: Abgrund und Senke überschneiden sich nie',
+  (id) => {
+    const l = LEVELS[id]
+    const { abgruende, senken } = luecken(l)
+    for (let c = 0; c < l.width; c++) {
+      const drin = (liste: typeof senken) => liste.some(({ von, bis }) => c >= von && c < bis)
+      const unten = kachel(l, ROWS - 1, c)
+      expect(drin(abgruende)).toBe(!fest(unten) && unten !== 'wasser')
+      if (drin(senken)) expect(drin(abgruende)).toBe(false)
+    }
+  },
+)

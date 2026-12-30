@@ -186,11 +186,11 @@ describe('storage', () => {
           {
             nick: 'Mia',
             wertung: 2,
-            kissen: { 1: [2, 2, 'x', 7, 0], 2: 'alle', 3: [9], 9: [1] },
-            kapitel: [3, 1, 0, 1, 'zwei', 8],
+            kissen: { 1: [2, 2, 'x', 7, 0], 2: 'alle', 3: [9], 11: [1] },
+            kapitel: [3, 1, 0, 1, 'zwei', 11],
             bestAlt: { 1: gut, 2: 'viel' },
             unlocked: 17,
-            stars: { 1: [true, 'ja', false], 2: true, 9: [true, true, true] },
+            stars: { 1: [true, 'ja', false], 2: true, 11: [true, true, true] },
             best: { 0: gut, 1: gut, 2: { score: 'viel', at: 1 }, 3: null, 4: { score: -1, at: 1 } },
           },
           { nick: 42, unlocked: 2, stars: null, best: [], kissen: 3, kapitel: {}, bestAlt: 1, wertung: 2 },
@@ -215,6 +215,21 @@ describe('storage', () => {
         neu({ unlocked: 2 }),
       ],
     })
+  })
+
+  it('öffnet den Heimweg für alle, die Level 5 schon früher geschafft haben', async () => {
+    const stand = (unlocked: number, stars: object) =>
+      JSON.stringify({ version: 1, aktiv: 0, profile: [{ nick: 'Mia', wertung: 2, unlocked, stars }] })
+    const fertig = [true, false, false]
+    for (const [unlocked, stars, erwartet] of [
+      [5, { 4: fertig, 5: fertig }, 6],
+      [5, { 4: fertig }, 5],
+      [8, { 5: fertig, 7: fertig }, 8],
+      [10, { 10: fertig }, 10],
+    ] as const) {
+      speicherAttrappe(stand(unlocked, stars))
+      expect((await ladeStorage()).get().profile[0]!.unlocked).toBe(erwartet)
+    }
   })
 
   it('lässt aktiv auf demselben Profil, wenn davor Unsinn wegfällt', async () => {

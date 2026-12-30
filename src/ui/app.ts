@@ -246,10 +246,14 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
   /** Alles, was dieses Profil von der Geschichte schon kennt. */
   function zeigeRueckblick() {
     const p = aktiv()
+    const gesehen = (heimweg: boolean) =>
+      p.kapitel.filter((id) => id > DECKEN_LEVEL === heimweg).flatMap((id) => kapitel(id) ?? [])
     const seiten = [
       ...ANFANG,
-      ...p.kapitel.flatMap((id) => kapitel(id) ?? []),
-      ...(p.stars[5] ? [SCHLUSS] : []),
+      ...gesehen(false),
+      ...(p.stars[DECKEN_LEVEL] ? [SCHLUSS] : []),
+      ...gesehen(true),
+      ...(p.stars[LETZTES_LEVEL] ? [HEIMWEG_SCHLUSS] : []),
     ]
     zeige(geschichte(seiten, zeigeTitel), zeigeTitel)
   }

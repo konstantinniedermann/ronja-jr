@@ -13,7 +13,7 @@ const WEGE: Record<string, (page: Page) => Promise<unknown>> = {
   },
 }
 
-for (const id of [1, 5] as LevelId[])
+for (const id of [1, 5, 10] as LevelId[])
   for (const [wie, unterbrich] of Object.entries(WEGE))
     for (const wann of ['schmust', 'ziel'] as const)
       test(`Level ${id}: ${wie} beim ${wann === 'ziel' ? 'Feiern' : 'Schmusen'} verliert nichts`, async ({
@@ -33,10 +33,10 @@ for (const id of [1, 5] as LevelId[])
         }, wann)
         await unterbrich(page)
         await page.getByRole('button', { name: 'Levelauswahl', exact: true }).tap()
-        await expect(page.locator('.schirm:not(.geht) [data-level="1"]')).toBeVisible()
+        await expect(page.locator(`.schirm:not(.geht) [data-level="${id === 1 ? 1 : 10}"]`)).toBeVisible()
         const stand = await page.evaluate(() => JSON.parse(localStorage.getItem('ronja')!))
         expect(stand.profile[0].best[id].score).toBe(punkte)
-        expect(stand.profile[0].unlocked).toBe(Math.min(5, id + 1))
+        expect(stand.profile[0].unlocked).toBe(Math.min(10, id + 1))
         await expect(page.locator('.resultat')).toHaveCount(0)
         expect(meldungen).toEqual([])
       })

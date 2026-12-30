@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import type { LevelId, SimState } from '../../src/shared/types'
 import { erwartet, lausche, spieleImBrowser, standVor, tippeBand, tippeInsLevel } from './menueweg'
 
-const IDS: LevelId[] = [0, 1, 2, 3, 4, 5]
+const IDS: LevelId[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const zahl = (text: string | null) => Number((text ?? '').replace(/\D/g, ''))
 
 for (const id of IDS)
@@ -16,7 +16,7 @@ for (const id of IDS)
     await tippeInsLevel(page, id, standVor(id, best))
     await spieleImBrowser(page, id, 8)
 
-    if (id === 5) {
+    if (id === 5 || id === 10) {
       await expect(page.locator('.geschichte')).toBeVisible({ timeout: 120_000 })
       await page.waitForTimeout(700)
       await page.getByRole('button', { name: 'Weiter', exact: true }).tap()
@@ -29,7 +29,7 @@ for (const id of IDS)
     )
 
     const profil = await page.evaluate(() => JSON.parse(localStorage.getItem('ronja')!).profile[0])
-    expect(profil.unlocked).toBe(Math.min(5, id + 1))
+    expect(profil.unlocked).toBe(Math.min(10, id + 1))
     if (id > 0) {
       expect(zahl(await resultat.locator('.summe-zahl').textContent())).toBe(punkte)
       expect(profil.best[id].score).toBe(punkte)

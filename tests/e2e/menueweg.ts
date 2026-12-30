@@ -38,7 +38,7 @@ export function standVor(id: LevelId, best: Partial<Record<LevelId, number>>) {
         nick: 'Bot',
         wertung: 2,
         // Ohne Kapitelbilder: Der Weg führt direkt ins Level.
-        kapitel: [1, 2, 3, 4, 5],
+        kapitel: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
         unlocked: id,
         stars: Object.fromEntries(vorher.map((i) => [i, [true, true, true]])),
         best: Object.fromEntries(vorher.slice(1).map((i) => [i, { score: best[i as LevelId], at: i }])),

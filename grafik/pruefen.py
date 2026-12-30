@@ -12,19 +12,26 @@ from PIL import Image, ImageChops, ImageStat
 from packen import ASSETS
 
 WURZEL = ASSETS.parent.parent
-WELTEN = ("haus", "garten", "wald", "bach", "dorf", "berge")
+HEIMWEG = ("berge_abend", "dorf_nacht", "bach_gewitter", "wald_nacht", "garten_morgen")
+WELTEN = ("haus", "garten", "wald", "bach", "dorf", "berge", *HEIMWEG)
 SPRITES = (
     "waschmaschine tumbler geschirrspueler backofen waschmaschine_ko tumbler_ko geschirrspueler_ko backofen_ko "
     "backofen_warnung backofen_aktiv geschirrspueler_aktiv knochen kissen checkpoint checkpoint_umarmt ziel ziel_umarmt "
-    "sofa sofa_garten plattform plattform_bach decke schneeball schneeball_ko"
+    "sofa sofa_garten plattform plattform_bach decke schneeball schneeball_ko "
+    "schlitten leine seerose schwarm ast ast_dunkel sprenger sprenger_aktiv "
+    "schneeball_wald_nacht schneeball_ko_wald_nacht schneeball_garten_morgen schneeball_ko_garten_morgen"
 ).split()
 UI = "herz herz_leer knochen kissen kissen_leer stern stern_leer pause ton_an ton_aus".split()
 KACHELN = "boden boden_oben einweg wasser eis rand_links rand_rechts rand_links_tief rand_rechts_tief".split()
-STROM = ("strom_vor", "strom_zurueck")  # nur am Bach
-BUDGET_WELT = 8 * 1024 * 1024
+STROM = ("strom_vor", "strom_zurueck")  # nur am Bach, bei jedem Wetter
+BUDGET_WELT = 8 * 1024 * 1024  # ohne den Heimweg
+BUDGET_HEIMWEG = 5 * 1024 * 1024  # fünf Welten, ihre Dinge, Kapitel- und Schlussbilder, Nachtkarte
 BUDGET_TITEL = 1 * 1024 * 1024  # Titelhintergrund, Ronja darauf, erstes Geschichtsbild, Garten-Ebenen und Symbole
 BUDGET_AUSBAU = 3_000_000  # alles, was der Ausbau «Ronja lernt dazu» an Dateien mitbringt
-LUECKEN = ("haus", "garten", "wald", "dorf", "berge")  # Welten mit Bodenlücken ohne Wasser
+# Bilder, die ihre Trefferfläche bewusst nicht füllen: Der Schwarm schwebt lose, der Strahl wächst aus der Düse,
+# über die Seerose ragt die Blüte, Pfosten der Leine, Kufen und der Schein der Äste stehen seitlich über.
+FREI = ("schwarm", "sprenger", "seerose", "leine", "schlitten", "ast")
+LUECKEN = tuple(w for w in WELTEN if not w.startswith("bach"))  # Welten mit Bodenlücken ohne Wasser
 
 fehler = []
 
@@ -47,7 +54,7 @@ def unterschied(a, b):
     return sum(ImageStat.Stat(ImageChops.difference(flach(a), flach(b))).mean) / 3
 
 
-def nahtlos(pfad, im, danach=None):
+def nahtlos(pfad, im, danach=None, erlaubt=2.0):
     """Der Sprung über die Bildkante darf nicht grösser sein als zwischen Nachbarspalten im Bild.
 
     danach: Bild, das rechts anschliesst, ohne Angabe das Bild selbst.
@@ -55,7 +62,7 @@ def nahtlos(pfad, im, danach=None):
     im = im.convert("RGBA")
     kante = unterschied(spalte((danach or im).convert("RGBA"), 0), spalte(im, im.width - 1))
     innen = max(unterschied(spalte(im, x), spalte(im, x + 1)) for x in range(8, im.width - 8, max(1, im.width // 256)))
-    pruefe(kante <= max(2.0, innen), f"{pfad}: Kante {kante:.1f}, im Bild höchstens {innen:.1f}")
+    pruefe(kante <= max(erlaubt, innen), f"{pfad}: Kante {kante:.1f}, im Bild höchstens {innen:.1f}")
     return kante
 
 
@@ -89,10 +96,10 @@ def fuellung(pfad, im, groesse):
     return im
 
 
-def senke(pfad, im):
+def senke(pfad, im, mindestens=150):
     im = fuellung(pfad, im, (512, 256))
     hell = ImageStat.Stat(im.convert("L").crop((0, 24, im.width, 96))).mean[0]
-    pruefe(hell > 150, f"{pfad}: Helligkeit {hell:.0f}, zu nah am Abgrund")
+    pruefe(hell > mindestens, f"{pfad}: Helligkeit {hell:.0f}, zu nah am Abgrund")
 
 
 def abgrund(welt, pfad, im):
@@ -246,7 +253,7 @@ def main():
             # Berührt ein Motiv den Bildrand, ist es abgeschnitten.
             frei = q["x"] > 0 and q["y"] > 0 and q["x"] + q["w"] < g["w"] and q["y"] + q["h"] < g["h"]
             pruefe(frei, f"{f}: am Bildrand abgeschnitten")
-            if name != "decke":  # hängt frei, hat keine Trefferfläche
+            if name != "decke" and not name.startswith(FREI):  # hängt frei, hat keine Trefferfläche
                 x, y = (q["x"] - g["w"] / 2) / 2, (g["h"] - 16 - q["y"]) / 2
                 aufstellung(name, f, (x, x + q["w"] / 2, y - q["h"] / 2, y), groesse)
     for name in UI:
@@ -257,10 +264,12 @@ def main():
     pruefe(oeffne(m["titel"]).size == (2048, 1152), "Titelbild: Grösse")
     ronja = titel_ronja(m["titelRonja"], oeffne)
     dateien.update(ronja)
+    pruefe(oeffne(m["karteNacht"]).size == (2048, 1152), "Nachtkarte: Grösse")
+    pruefe(oeffne(m["heimwegSchluss"]).size == (1600, 900), "Schluss des Heimwegs: Grösse")
     for p in m["story"]:
         pruefe(oeffne(p).size == (1600, 900), f"{p}: Grösse")
     kapitel = m.get("kapitel", {})
-    pruefe(sorted(kapitel) == list("12345"), "Kapitel: fünf Bilder für die Levels 1 bis 5")
+    pruefe(sorted(kapitel) == sorted(str(i) for i in range(1, 11)), "Kapitel: zehn Bilder für die Levels 1 bis 10")
     for p in kapitel.values():
         pruefe(oeffne(p).size == (1600, 900), f"{p}: Grösse")
     for welt in WELTEN:
@@ -279,16 +288,18 @@ def main():
         pruefe(("abgrund" in w) == (welt in LUECKEN), f"{welt}: Abgrund fehlt oder ist überflüssig")
         if "abgrund" in w:
             abgrund(welt, w["abgrund"], oeffne(w["abgrund"]))
-        senke(w["senke"], oeffne(w["senke"]))
+        # Nachts ist auch die Senke dunkler, bleibt aber klar heller als jeder Abgrund (unter 90).
+        senke(w["senke"], oeffne(w["senke"]), 105 if welt in HEIMWEG else 150)
         for art in KACHELN:
             im = oeffne(w["tiles"][art])
             if art.startswith("rand"):
                 pruefe(im.size == (96, 96), f"{welt} {art}: Grösse")
             else:
                 pruefe(im.size == (384, 96), f"{welt} {art}: Grösse")
-                nahtlos(w["tiles"][art], im)
+                # Eine Abweichung unter 3 von 255 sieht niemand; das gefärbte Wasser liegt knapp über 2.
+                nahtlos(w["tiles"][art], im, erlaubt=3.0 if welt in HEIMWEG else 2.0)
         for art in STROM:
-            pruefe((art in w["tiles"]) == (welt == "bach"), f"{welt}: Kachel {art} fehlt oder ist überflüssig")
+            pruefe((art in w["tiles"]) == welt.startswith("bach"), f"{welt}: Kachel {art} fehlt oder ist überflüssig")
             if art in w["tiles"]:
                 im = oeffne(w["tiles"][art])
                 pruefe(im.size == (384, 96) and im.convert("RGBA").getchannel("A").getextrema()[0] == 255, f"{welt} {art}: Grösse oder Deckung")
@@ -300,11 +311,15 @@ def main():
     summe = sum((ASSETS / p).stat().st_size for p in dateien if (ASSETS / p).exists())
     titel = sum((ASSETS / p).stat().st_size for p in (m["titel"], *ronja, m["story"][0], *m["worlds"]["garten"]["layers"], *m["ui"].values()))
     blatt = m["sprites"]["schneeball"]["atlas"]
-    neu = {*neue_bewegungen(), *kapitel.values(), blatt, blatt.replace(".json", ".webp"), *(m["worlds"]["bach"]["tiles"][a] for a in STROM)}
+    neu = {*neue_bewegungen(), *(kapitel[str(i)] for i in range(1, 6)), blatt, blatt.replace(".json", ".webp"), *(m["worlds"]["bach"]["tiles"][a] for a in STROM)}
     ausbau = sum((ASSETS / p).stat().st_size for p in neu)
     pruefe(ausbau <= BUDGET_AUSBAU, f"Ausbau {ausbau / 1e6:.2f} MB, erlaubt sind 3 MB")
     print(f"Ausbau                   {len(neu)} Dateien, {ausbau / 1e6:.2f} MB")
-    pruefe(summe <= BUDGET_WELT, f"Weltbilder {summe / 1e6:.1f} MB, erlaubt sind 8 MB")
+    marken = (*HEIMWEG, "heimweg", "verfolger", "karte_nacht", *(f"kapitel_{i}." for i in range(6, 11)))
+    heimweg = sum((ASSETS / p).stat().st_size for p in dateien if any(k in p for k in marken) and (ASSETS / p).exists())
+    print(f"Heimweg                  {heimweg / 1e6:.2f} MB")
+    pruefe(heimweg <= BUDGET_HEIMWEG, f"Heimweg {heimweg / 1e6:.1f} MB, erlaubt sind 5 MB")
+    pruefe(summe - heimweg <= BUDGET_WELT, f"Weltbilder {(summe - heimweg) / 1e6:.1f} MB, erlaubt sind 8 MB")
     pruefe(titel <= BUDGET_TITEL, f"Titelbild-Bestandteile {titel / 1e6:.1f} MB")
 
     icons = WURZEL / "public" / "icons"

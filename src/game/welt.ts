@@ -252,7 +252,9 @@ export class Welt {
       f.phase += dt * 1.6
       b.x += (f.vx + Math.sin(f.phase) * 22) * dt
       b.y += f.vy * dt
-      b.rotation += dt * (0.6 + f.vy * 0.01)
+      // Regentropfen fallen gerade, alles andere taumelt.
+      if (b.frame.name === F.tropfen) b.rotation = Math.atan2(-f.vx, f.vy)
+      else b.rotation += dt * (0.6 + f.vy * 0.01)
       if (b.x < -20) b.x += a.breite + 40
       else if (b.x > a.breite + 20) b.x -= a.breite + 40
       if (b.y > a.hoehe + 20) b.y -= a.hoehe + 40

@@ -41,7 +41,7 @@ async function mitStand(page: Page, profile: P[], mehr: object = {}) {
       nick: p.nick,
       unlocked: p.unlocked,
       wertung: 2,
-      kapitel: p.kapitel ?? [1, 2, 3, 4, 5],
+      kapitel: p.kapitel ?? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
       kissen: p.kissen,
       stars: Object.fromEntries(Object.keys(p.best ?? {}).map((id) => [id, [true, false, true]])),
       best: Object.fromEntries(Object.entries(p.best ?? {}).map(([id, score]) => [id, { score, at: 1 }])),
@@ -57,7 +57,7 @@ const gespeichert = (page: Page) => page.evaluate(() => JSON.parse(localStorage.
 async function zuLevels(page: Page) {
   await page.goto('./?test')
   await knopf(page, 'Spielen').click()
-  await expect(page.getByRole('heading', { name: 'Wohin gehts?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^(Wohin gehts\?|Heimweg)$/ })).toBeVisible()
 }
 async function imLevel(page: Page, id: number) {
   await zuLevels(page)
@@ -402,7 +402,7 @@ test('doppelt gemeldetes Ziel zählt einmal, Weiter startet das nächste Level',
   await gestartet(page, 2)
 })
 
-test('nach Level 5 kommt das Schlussbild, dann das Resultat und das Ende', async ({ page }) => {
+test('nach Level 5 kommt das Schlussbild, dann das Resultat und der Heimweg', async ({ page }) => {
   await mitStand(page, [{ nick: 'Mia', unlocked: 5 }])
   await imLevel(page, 5)
   await beende(page, { level: 5 })
@@ -410,7 +410,49 @@ test('nach Level 5 kommt das Schlussbild, dann das Resultat und das Ende', async
   await knopf(page, 'Weiter').click()
   await expect(page.getByRole('heading', { name: 'Decke gerettet!' })).toBeVisible()
   await knopf(page, 'Weiter').click()
+  await gestartet(page, 6)
+})
+
+test('nach Level 10 schlafen alle ein, dann kommen Resultat und Ende', async ({ page }) => {
+  await mitStand(page, [{ nick: 'Mia', unlocked: 10, best: { 5: 100 } }])
+  await imLevel(page, 10)
+  await beende(page, { level: 10 })
+  await expect(page.getByText('Den Geräten war bloss kalt!')).toBeVisible()
+  await expect(kapitelbild(page).locator('img')).toHaveAttribute('src', /heimweg_schluss/)
+  await knopf(page, 'Weiter').click()
+  await expect(page.getByRole('heading', { name: 'Endlich daheim!' })).toBeVisible()
+  await knopf(page, 'Weiter').click()
   await expect(page.getByRole('heading', { name: 'Das Spiel ist zu Ende!' })).toBeVisible()
+})
+
+test('der Heimweg ist eine zweite Seite der Karte und erst nach Level 5 da', async ({ page }) => {
+  await mitStand(page, [
+    { nick: 'Mia', unlocked: 5, best: { 5: 100 } },
+    { nick: 'Tom', unlocked: 5 },
+  ])
+  // Mia hat Level 5 vor dem Heimweg geschafft: Er ist trotzdem gleich offen.
+  await zuLevels(page)
+  await expect(page.locator('.schirm:not(.geht) .ort[data-level]')).toHaveCount(5)
+  await expect(level(page, 6)).toHaveAccessibleName('Level 6, Abendrot, 0 von 3 Sternen')
+  await expect(level(page, 7)).toHaveAccessibleName(/gesperrt/)
+  await expect(page.getByText('Daheim')).toBeVisible()
+  await expect(page.locator('.schirm:not(.geht) .karte img').first()).toHaveAttribute('src', /karte_nacht/)
+  await knopf(page, 'Hinweg').click()
+  await expect(page.getByRole('heading', { name: 'Wohin gehts?' })).toBeVisible()
+  await expect(page.locator('.schirm:not(.geht) .ort[data-level]')).toHaveCount(6)
+  await expect(level(page, 6)).toHaveCount(0)
+  await knopf(page, 'Heimweg').click()
+  await level(page, 6).click()
+  await gestartet(page, 6)
+  await page.keyboard.press('Escape')
+  await knopf(page, 'Levelauswahl').click()
+
+  await knopf(page, /Spieler wechseln/).click()
+  await page.getByRole('button', { name: /^Tom/ }).click()
+  await expect(knopf(page, 'Tom, Spieler wechseln')).toBeVisible()
+  await expect(page.locator('.geht')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Wohin gehts?' })).toBeVisible()
+  await expect(knopf(page, 'Heimweg')).toHaveCount(0)
 })
 
 for (const da of [true, false])
@@ -566,6 +608,11 @@ const KAPITEL = {
   3: 'Platsch! Yuki bringt die Schwimmweste: «Lauf mit der Strömung!»',
   4: 'Über die Dächer! Tschiggi zeigt, wie man von Wand zu Wand springt.',
   5: 'Fast eingeholt! Ivy ruft: «Lauf, der Schneeball kommt!»',
+  6: 'Es wird Abend, ab nach Hause! Ivy schiebt den Schlitten an: «Halt dich fest!»',
+  7: 'Die Geräte schleichen hinterher. Tschiggi zeigt auf die Wäscheleinen: «Die federn!»',
+  8: 'Es blitzt! Yuki hüpft voraus: «Schnell, die Seerosen sinken!»',
+  9: 'Stockdunkel! Gaius flüstert: «Die Glühwürmchen zeigen dir den Weg.»',
+  10: 'Die Sonne geht auf! Hera ruft: «Durch den Rasensprenger, gleich bist du daheim!»',
 }
 /** Lässt das Manifest für jedes Level ein Kapitelbild nennen, oder gar keines. */
 async function mitKapiteln(page: Page, kapitel: Record<number, string> | undefined) {
@@ -581,11 +628,12 @@ test('vor dem ersten Start jedes Levels kommt einmal sein Kapitelbild, dann läd
 }) => {
   await mitKapiteln(page, { 1: 'geschichte/2.webp' })
   await mitStand(page, [
-    { nick: 'Mia', unlocked: 5, kapitel: [] },
+    { nick: 'Mia', unlocked: 10, kapitel: [] },
     { nick: 'Tom', unlocked: 1, kapitel: [] },
   ])
   await zuLevels(page)
   for (const [nr, text] of Object.entries(KAPITEL)) {
+    if (nr === '6') await knopf(page, 'Heimweg').click()
     await level(page, Number(nr)).click()
     await expect(page.getByText(text)).toBeVisible()
     expect(await aufrufe(page)).not.toContain(`play ${nr}`)
@@ -596,8 +644,9 @@ test('vor dem ersten Start jedes Levels kommt einmal sein Kapitelbild, dann läd
     await page.keyboard.press('Escape')
     await knopf(page, 'Levelauswahl').click()
   }
-  expect((await gespeichert(page)).profile[0].kapitel).toEqual([1, 2, 3, 4, 5])
+  expect((await gespeichert(page)).profile[0].kapitel).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   // Beim zweiten Mal geht es direkt los.
+  await knopf(page, 'Hinweg').click()
   await level(page, 4).click()
   await expect.poll(async () => (await aufrufe(page)).filter((a) => a === 'play 4').length).toBe(2)
   await expect(page.locator('.geschichte')).toHaveCount(0)
@@ -713,9 +762,11 @@ test('hängt das Kapitelbild, kommt nach acht Sekunden das Ortsbild', async ({ p
   await expect(kapitelbild(page).locator('img')).toHaveAttribute('src', /orte\/garten/)
 })
 
-test('«Geschichte» zeigt den Anfang, gesehene Kapitel und nach Level 5 den Schluss', async ({ page }) => {
+test('«Geschichte» zeigt den Anfang, gesehene Kapitel und die Schlüsse von Hinweg und Heimweg', async ({
+  page,
+}) => {
   await mitStand(page, [
-    { nick: 'Mia', unlocked: 5, kapitel: [1, 2, 4], best: { 5: 100 } },
+    { nick: 'Mia', unlocked: 10, kapitel: [1, 2, 4, 6, 10], best: { 5: 100, 10: 100 } },
     { nick: 'Tom', unlocked: 2, kapitel: [1] },
   ])
   const texte = async () => {
@@ -738,6 +789,9 @@ test('«Geschichte» zeigt den Anfang, gesehene Kapitel und nach Level 5 den Sch
     KAPITEL[2],
     KAPITEL[4],
     'Die Decke ist zurück, und die ganze Familie feiert mit!',
+    KAPITEL[6],
+    KAPITEL[10],
+    'Den Geräten war bloss kalt! Unter der Decke ist Platz für alle. Gute Nacht, Ronja.',
   ])
   await knopf(page, 'Spielen').click()
   await knopf(page, /Spieler wechseln/).click()

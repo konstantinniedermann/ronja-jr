@@ -238,7 +238,7 @@ test.describe('Anleitung', () => {
 
 test.describe('Spiel zu Ende', () => {
   const titel = (page: Page) => page.getByRole('heading', { name: 'Das Spiel ist zu Ende!' })
-  const best = { 1: 1000, 2: 2000, 3: 3000, 4: 4000 }
+  const best = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((id) => [id, id * 1000]))
 
   async function zumEnde(page: Page, stand: object, lauf = {}) {
     await page.addInitScript((s) => {
@@ -249,11 +249,11 @@ test.describe('Spiel zu Ende', () => {
     await gewinne(page, lauf)
   }
   async function gewinne(page: Page, lauf = {}) {
-    await page.locator('.schirm:not(.geht) [data-level="5"]').tap()
+    await page.locator('.schirm:not(.geht) [data-level="10"]').tap()
     await expect(page.locator('#app.spielt')).toBeVisible()
-    await beende(page, { level: 5, ...lauf })
+    await beende(page, { level: 10, ...lauf })
     await knopf(page, 'Weiter').tap()
-    await expect(page.getByRole('heading', { name: 'Decke gerettet!' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Endlich daheim!' })).toBeVisible()
     await knopf(page, 'Weiter').tap()
     await expect(titel(page)).toBeVisible()
   }
@@ -261,8 +261,8 @@ test.describe('Spiel zu Ende', () => {
   test('kommt jedes Mal nach dem letzten Level und führt zu Sternen, Bestenliste und Ronja TD', async ({
     page,
   }) => {
-    // Vier Levels mit je drei Sternen, dazu zwei aus diesem Lauf.
-    await zumEnde(page, standVor(5, best), { noHit: false })
+    // Neun Levels mit je drei Sternen, dazu zwei aus diesem Lauf.
+    await zumEnde(page, standVor(10, best), { noHit: false })
     await expect(page.locator('.gb-ende')).toBeFocused()
     const link = page.getByRole('link', { name: /Ronja TD ausprobieren/ })
     await expect(link).toHaveAttribute('href', 'https://konstantinniedermann.github.io/ronja-td/')
@@ -275,18 +275,18 @@ test.describe('Spiel zu Ende', () => {
     await expect(page.getByRole('tab', { name: 'Gesamt' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(titel(page)).toBeVisible()
-    await knopf(page, 'Mehr Sterne sammeln Du hast 14 von 15.').tap()
-    await expect(page.getByRole('heading', { name: 'Wohin gehts?' })).toBeVisible()
+    await knopf(page, 'Mehr Sterne sammeln Du hast 29 von 30.').tap()
+    await expect(page.getByRole('heading', { name: 'Heimweg' })).toBeVisible()
     await expect(page.locator('.geht')).toHaveCount(0)
     await gewinne(page)
-    await expect(knopf(page, /^Alle Sterne gesammelt! 15 von 15/)).toBeVisible()
+    await expect(knopf(page, /^Alle Sterne gesammelt! 30 von 30/)).toBeVisible()
     await page.keyboard.press('Escape')
-    await expect(page.getByRole('heading', { name: 'Wohin gehts?' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Heimweg' })).toBeVisible()
   })
 
   for (const m of MASSE)
     test(`passt ohne Scrollen in ${m.width} × ${m.height}`, async ({ page }) => {
-      await zumEnde(page, standVor(5, best))
+      await zumEnde(page, standVor(10, best))
       await page.setViewportSize(m)
       await passt(page, '.gb-ende')
     })

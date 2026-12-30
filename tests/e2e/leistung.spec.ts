@@ -64,7 +64,7 @@ async function messe(page: Page, name: string, ab: number): Promise<void> {
 test.describe('auf einem langsamen Handy', { tag: '@leistung' }, () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'Bremse nur in Chromium')
 
-  for (const id of [3, 5] as const)
+  for (const id of [3, 5, 8, 10] as const)
     test(`Level ${id}: unter 8 ms je Bild an der dichtesten Stelle`, async ({ page }) => {
       test.setTimeout(180_000)
       await zaehleRechenzeit(page)
