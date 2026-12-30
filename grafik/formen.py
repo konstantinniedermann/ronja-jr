@@ -22,6 +22,7 @@ ARBEIT = Path(__file__).resolve().parent.parent / "node_modules" / ".cache" / "g
 TAU = math.tau
 
 _stimmung = {"dunst": None, "anteil": 0.0, "tinte": "#2a1d1c", "linie": 1.0}
+_licht = None  # Tageszeit: (rot, grün, blau, Sättigung), siehe beleuchte
 _stoffe = {}
 _eltern = []
 
@@ -46,11 +47,33 @@ def stimmung(dunst=None, anteil=0.0, tinte="#2a1d1c", linie=1.0):
     _stimmung.update(dunst=dunst, anteil=anteil, tinte=tinte, linie=linie)
 
 
+def beleuchte(ton=None):
+    """Tageszeit für alle folgenden Farben: (rot, grün, blau, Sättigung) als Faktoren, None für Tageslicht."""
+    global _licht
+    _licht = ton
+
+
+@contextmanager
+def leuchtend():
+    """Was selbst leuchtet, behält im Block seine Farbe: Himmel, Mond, Fenster, Laternen."""
+    global _licht
+    vorher, _licht = _licht, None
+    try:
+        yield
+    finally:
+        _licht = vorher
+
+
 def F(hexwert):
-    """sRGB-Hex nach linear."""
+    """sRGB-Hex nach linear, im Licht der Tageszeit."""
     h = hexwert.lstrip("#")
     werte = [int(h[i : i + 2], 16) / 255 for i in (0, 2, 4)]
-    return tuple(w / 12.92 if w <= 0.04045 else ((w + 0.055) / 1.055) ** 2.4 for w in werte)
+    farbe = tuple(w / 12.92 if w <= 0.04045 else ((w + 0.055) / 1.055) ** 2.4 for w in werte)
+    if _licht is None:
+        return farbe
+    *ton, satt = _licht
+    grau = 0.21 * farbe[0] + 0.72 * farbe[1] + 0.07 * farbe[2]
+    return tuple(min(1.0, (grau + (w - grau) * satt) * t) for w, t in zip(farbe, ton))
 
 
 def misch(a, b, t):
@@ -84,7 +107,7 @@ def stoff(farbe, schatten=0.66, licht=0.0, rausch=0.0, skala=6.0, muster=None, g
     muster: (art, farbe2, skala, ...) mit art aus flecken, streifen, ziegel, holz, karo, punkte.
     matt: ohne Schattierung (leuchtende Flächen, Gesichtszüge)."""
     s = _stimmung
-    key = (farbe, schatten, licht, rausch, skala, muster, grenze, matt, s["dunst"], s["anteil"])
+    key = (farbe, schatten, licht, rausch, skala, muster, grenze, matt, s["dunst"], s["anteil"], _licht)
     if key in _stoffe:
         return _stoffe[key]
     m, n, l = stil._material(f"stoff_{farbe}")
@@ -182,7 +205,7 @@ def stoff(farbe, schatten=0.66, licht=0.0, rausch=0.0, skala=6.0, muster=None, g
 
 def durchsichtig(farbe, deckung):
     """Leuchtende, halb durchsichtige Fläche (Hitze, Glas, Dampf)."""
-    key = ("d", farbe, deckung)
+    key = ("d", farbe, deckung, _licht)
     if key in _stoffe:
         return _stoffe[key]
     m, n, l = stil._material("durchsichtig")
@@ -221,7 +244,7 @@ def verlauf(stufen):
 
 def _tinte():
     farbe = _stimmung["tinte"]
-    key = ("tinte", farbe)
+    key = ("tinte", farbe, _licht)
     if key not in _stoffe:
         stil._tinte = None
         m = stil.tinte().copy()

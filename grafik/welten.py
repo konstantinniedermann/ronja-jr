@@ -10,7 +10,7 @@ import sys
 
 from formen import (
     TAU, band, bild, blatt_umriss, brocken, durchsichtig, gewaehlt, grasbueschel, gruppe, halm, herz_umriss, kiste, klumpen,
-    kugel, laub, misch, platte, polster, ring, rohr, stein, stern_umriss, stimmung, stoff, szene, tuch, verlauf,
+    kugel, laub, leuchtend, misch, platte, polster, ring, rohr, stein, stern_umriss, stimmung, stoff, szene, tuch, verlauf,
     wiederholen, zylinder,
 )
 from geraete import sofa
@@ -24,7 +24,16 @@ B = 1.92  # Bodenbild in Einheiten
 # --- Bausteine --------------------------------------------------------------------------------
 
 
+# Himmel einer Tageszeit: (Stufen, Funktion für Mond, Sterne und Ähnliches). grafik/heimweg.py setzt ihn.
+HIMMEL = None
+
+
 def himmel(stufen, y=60):
+    if HIMMEL:
+        with leuchtend():
+            band(kiste((W / 2, y, H / 2), (W * 5, 0.1, H * 3), verlauf(HIMMEL[0]), rund=0, linie=0))
+            HIMMEL[1]()
+        return
     o = kiste((W / 2, y, H / 2), (W * 5, 0.1, H * 3), verlauf(stufen), rund=0, linie=0)
     band(o)
 
@@ -1308,7 +1317,8 @@ def blumenkasten():
 def dorflaterne():
     zylinder((0, 0, 0), 0.075, 0.07, stoff("#4a5058"))
     rohr([(0, 0, 0.05), (0, 0, 1.12)], 0.024, stoff("#4a5058"))
-    kiste((0, 0, 1.12), (0.16, 0.16, 0.22), stoff("#ffe9a0", schatten=0.88), rund=0.02, unten=True)
+    with leuchtend():
+        kiste((0, 0, 1.12), (0.16, 0.16, 0.22), stoff("#ffe9a0", schatten=0.88), rund=0.02, unten=True)
     platte([(-0.13, 0), (0.13, 0), (0, 0.12)], 0.2, stoff("#4a5058"), (0, 0, 1.35))
     for s in (-1, 1):
         rohr([(0, 0, 0.98), (s * 0.12, 0, 0.96)], 0.012, stoff("#4a5058"), je=2)

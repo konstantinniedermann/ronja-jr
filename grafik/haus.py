@@ -4,7 +4,9 @@ import math
 import bpy  # noqa: F401  vor bmesh
 import bmesh
 
-from formen import _objekt, gruppe, kiste, misch, platte, rohr, stoff, zylinder
+from formen import _objekt, gruppe, kiste, leuchtend, misch, platte, rohr, stoff, zylinder
+
+FENSTERLICHT = None  # Farbe erleuchteter Fenster, grafik/heimweg.py setzt sie für die Nacht
 
 
 def walmdach(ort, breite, tiefe, hoehe, first, farbe, reihen=11, linie=0.012, giebel=False):
@@ -32,8 +34,13 @@ def fenster(ort, b, h, laden="#4f8a52", rahmen="#fffaf0", glas="#a9d3ea", linie=
     """Fenster an einer Wand mit Normale -y, ort ist die Mitte."""
     x, y, z = ort
     kiste((x, y, z), (b + 0.07, 0.05, h + 0.07), stoff(rahmen), rund=0.01, linie=linie)
-    kiste((x, y - 0.015, z), (b, 0.04, h), stoff(glas, matt=True), rund=0.005, linie=0)
-    platte([(-b * 0.42, -h * 0.1), (-b * 0.42, h * 0.42), (b * 0.05, h * 0.42)], 0.004, stoff("#d9eef8", matt=True), (x, y - 0.037, z), linie=0)
+    # Nachts brennt in zwei von drei Fenstern Licht.
+    if FENSTERLICHT and round((x * 7 + z * 11) * 10) % 3:
+        with leuchtend():
+            kiste((x, y - 0.015, z), (b, 0.04, h), stoff(FENSTERLICHT, matt=True), rund=0.005, linie=0)
+    else:
+        kiste((x, y - 0.015, z), (b, 0.04, h), stoff(glas, matt=True), rund=0.005, linie=0)
+        platte([(-b * 0.42, -h * 0.1), (-b * 0.42, h * 0.42), (b * 0.05, h * 0.42)], 0.004, stoff("#d9eef8", matt=True), (x, y - 0.037, z), linie=0)
     if sprossen:
         kiste((x, y - 0.036, z), (0.022, 0.02, h), stoff(rahmen, matt=True), rund=0, linie=0)
         kiste((x, y - 0.036, z + h * 0.12), (b, 0.02, 0.022), stoff(rahmen, matt=True), rund=0, linie=0)
