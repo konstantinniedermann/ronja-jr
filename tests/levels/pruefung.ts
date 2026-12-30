@@ -221,7 +221,8 @@ export function pruefeLevel(id: LevelId, teil: 'alles' | 'start' | 'abschnitte' 
       it.each(alle('kissen').map((k, i) => [i + 1, k.id]))(
         'Kissen %i ist zu holen, ohne danach ein Herz zu verlieren',
         (_, pillowId) => {
-          const band = solve(level, { noHit: true, slack: 0, pillowId })
+          // Auf dem Heimweg verträgt jeder Tipp zum Kissen 2 Ticks zu früh und zu spät. Für die Levels davor prüfen das eigene Tests.
+          const band = solve(level, { noHit: true, slack: id > 5 ? 2 : 0, pillowId })
           expect(band).not.toBeNull()
           const kissen = level.entities.find((e) => e.id === pillowId)!
           const davor = checkpoints.filter((c) => c.x < kissen.x).at(-1)
