@@ -426,7 +426,8 @@ export class Objekte {
         dy = this.ruhig ? 0 : Math.sin(zeit * 2.2) * 1.5
         break
       case 'ast': {
-        const an = s.leuchten > AST_WARNT || (s.leuchten > 0 && s.leuchten % 16 < 11)
+        // Vor dem Erlöschen blinkt er; bei reduzierter Bewegung wird er einmal dunkel.
+        const an = s.leuchten > AST_WARNT || (!this.ruhig && s.leuchten > 0 && s.leuchten % 16 < 11)
         folge = an ? folgen.ruhe : folgen.warnung
         // Beim Aufleuchten springt er kurz auf.
         const neu = LEUCHTEN_TICKS - s.leuchten

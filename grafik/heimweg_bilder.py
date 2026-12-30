@@ -253,13 +253,12 @@ def schluss():
     kiste((0, 2.4, 2), (16, 0.1, 8), stoff("#a9bd97", matt=True, muster=("streifen", "#a1b58f", 4.5, 0, 0.5)), rund=0, linie=0)
     boden("#cf9258", ("streifen", "#c4864c", 3.1, 1, 0.5))
     kiste((0, 2.3, 0.16), (16, 0.12, 0.32), stoff("#fbf4e6"), rund=0.02)
-    # Fenster mit Mond und Sternen
+    # Fenster: Draussen geht gerade die Sonne auf
     kiste((-2.5, 2.3, 2.45), (1.75, 0.16, 1.5), stoff("#fffaf0"), rund=0.03)
     with leuchtend():
-        kiste((-2.5, 2.2, 2.45), (1.5, 0.04, 1.25), verlauf([(1.8, "#4a5c9c"), (3.1, "#1d2856")]), rund=0, linie=0)
-        kugel((-2.15, 2.16, 2.75), (0.2, 0.01, 0.2), stoff("#fff6d8", matt=True), linie=0, fein=2)
-        for x, z in ((-3.05, 2.85), (-2.8, 2.3), (-2.6, 2.95), (-1.95, 2.25), (-3.0, 2.0)):
-            kugel((x, 2.16, z), (0.025, 0.01, 0.025), stoff("#ffffff", matt=True), linie=0, fein=1)
+        kiste((-2.5, 2.2, 2.45), (1.5, 0.04, 1.25), verlauf([(1.8, "#ffd9a8"), (2.4, "#f7b9b4"), (3.1, "#a9a4d8")]), rund=0, linie=0)
+        for k in range(3):
+            kugel((-2.15, 2.17 - 0.005 * k, 2.15), (0.2 + 0.09 * (2 - k), 0.004, 0.2 + 0.09 * (2 - k)), durchsichtig("#fff0b8", 0.35) if k < 2 else stoff("#fff3c4", matt=True), linie=0, fein=3)
     for a, b in (((0.07, 0.06, 1.25), (-2.5, 2.12, 2.45)), ((1.5, 0.06, 0.07), (-2.5, 2.12, 2.45))):
         kiste(b, a, stoff("#fffaf0"), rund=0.01)
     # Stehlampe rechts

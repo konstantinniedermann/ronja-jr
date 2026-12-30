@@ -137,7 +137,7 @@ const MENUES = {
       await knopf(page, 'Bestenliste').click()
       await ruhe(page, 900)
       await foto('bestenliste-gesamt')
-      await page.getByRole('tab', { name: 'Bach' }).click()
+      await page.getByRole('tab', { name: 'Bach', exact: true }).click()
       await foto('bestenliste-bach')
       await knopf(page, 'Zurück').click()
       await ruhe(page)

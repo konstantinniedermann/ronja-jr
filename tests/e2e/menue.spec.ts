@@ -555,7 +555,7 @@ test('Bestenliste je Level mit der Tastatur', async ({ page }) => {
   await page.getByRole('tab', { name: 'Gesamt' }).focus()
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowRight')
-  await expect(page.getByRole('tab', { name: 'Wald' })).toBeFocused()
+  await expect(page.getByRole('tab', { name: 'Wald', exact: true })).toBeFocused()
   await expect(page.getByRole('listitem', { name: 'Rang 1: Tom, 900' })).toBeVisible()
   // Freie Plätze stehen als leere Podeste da.
   await expect(page.getByRole('listitem', { name: 'Rang 3: noch frei' })).toBeVisible()
@@ -632,6 +632,7 @@ test('vor dem ersten Start jedes Levels kommt einmal sein Kapitelbild, dann läd
     { nick: 'Tom', unlocked: 1, kapitel: [] },
   ])
   await zuLevels(page)
+  await knopf(page, 'Hinweg').click()
   for (const [nr, text] of Object.entries(KAPITEL)) {
     if (nr === '6') await knopf(page, 'Heimweg').click()
     await level(page, Number(nr)).click()
@@ -741,7 +742,7 @@ for (const [wie, kapitel] of [
     const bild = kapitelbild(page).locator('img')
     await expect(bild).toHaveAttribute('src', erwartet, { timeout: 15_000 })
     await expect(bild).toHaveCount(1)
-    expect(await bild.evaluate((b: HTMLImageElement) => b.naturalWidth)).toBeGreaterThan(0)
+    await expect.poll(() => bild.evaluate((b: HTMLImageElement) => b.naturalWidth)).toBeGreaterThan(0)
     if (wie.includes('fehlt')) fehler.length = 0 // die absichtlich fehlende Datei
   })
 
@@ -791,7 +792,7 @@ test('«Geschichte» zeigt den Anfang, gesehene Kapitel und die Schlüsse von Hi
     'Die Decke ist zurück, und die ganze Familie feiert mit!',
     KAPITEL[6],
     KAPITEL[10],
-    'Den Geräten war bloss kalt! Unter der Decke ist Platz für alle. Gute Nacht, Ronja.',
+    'Den Geräten war bloss kalt! Die Decke reicht für alle, schlaf gut, Ronja.',
   ])
   await knopf(page, 'Spielen').click()
   await knopf(page, /Spieler wechseln/).click()
@@ -1031,6 +1032,9 @@ async function pruefeTippflaechen(page: Page, wo: string) {
     if (ueberlauf.length) return ueberlauf
     return [...oben.querySelectorAll<HTMLElement>('button, input')].flatMap((el) => {
       if (el.closest('[inert]') || !el.checkVisibility()) return []
+      // Eine Leiste zum Schieben: Jeder Reiter muss ganz ins Bild zu holen sein.
+      const leiste = el.closest('.reiter-leiste')
+      if (leiste) leiste.scrollLeft = (el as HTMLElement).offsetLeft - 60
       const r = el.getBoundingClientRect()
       const name = el.ariaLabel || el.textContent || el.id
       const drin = r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight
