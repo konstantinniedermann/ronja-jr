@@ -1,5 +1,6 @@
 // Hintergrund, Boden, Wasser, Zierde und Wetter. Gezeichnet wird nur, was im Bild ist.
 import type Phaser from 'phaser'
+import { wetterleuchten } from './blitz'
 import { ROWS, TILE } from '../sim/constants'
 import { fest, kachel } from '../sim/entities'
 import type { LevelDef, RandArt, TileArt, WorldId } from '../shared/types'
@@ -46,9 +47,6 @@ const WETTER: Record<WorldId, { frame: string; n: number; vx: number; vy: number
   wald_nacht: { frame: F.funke, n: 18, vx: -10, vy: -12, farben: [0xdfff7a, 0xf6ffb0] },
   garten_morgen: { frame: F.funke, n: 14, vx: -12, vy: -10, farben: [0xfff0c0, 0xffd9c8] },
 }
-
-/** Wetterleuchten am Bach: alle paar Sekunden hellt die Landschaft einmal sanft auf, nie der Boden und nie flackernd. */
-const BLITZ = { alle: 7.5, auf: 0.12, ab: 0.9, hell: 0.34 }
 
 /** Gezeichnete Füllung von Lücken ab der Bodenoberkante, darunter ihre letzte Zeile bis zum Bildrand. */
 class Fuellung {
@@ -236,9 +234,7 @@ export class Welt {
       if (platz.c !== c) this.belege(platz, c)
     }
     if (this.blitz) {
-      const t = zeit % BLITZ.alle
-      const hell = t < BLITZ.auf ? t / BLITZ.auf : Math.max(0, 1 - (t - BLITZ.auf) / BLITZ.ab)
-      this.blitz.setDisplaySize(a.breite, a.hoehe).setAlpha(zeit < BLITZ.alle ? 0 : hell * BLITZ.hell)
+      this.blitz.setDisplaySize(a.breite, a.hoehe).setAlpha(wetterleuchten(zeit, this.ruhig))
     }
     for (const f of this.fuellungen) f.zeichne(kam, a)
     if (!this.abgrundGezeichnet) this.zeichneAbgruende(kam, a, hub)
