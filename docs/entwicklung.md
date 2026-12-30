@@ -43,7 +43,7 @@ flowchart LR
 
 Die Browser-Tests sperren den Service Worker, damit er nicht an `page.route` vorbeiliefert; nur `tests/e2e/offline.spec.ts` lässt ihn zu. Dort heisst «offline», dass der eigene Testserver abgeschaltet wird: Das wirkt in beiden Browsern gleich.
 
-Die Leistungsprüfung (`tests/e2e/leistung.spec.ts`, nur Chromium) bremst den Prozessor vierfach und verlangt an der dichtesten Stelle der Levels 3 und 5 im 95. Perzentil unter 8 ms Rechenzeit je Bild; dazu darf der Speicher nicht wachsen. `npm run e2e` führt sie nach den übrigen Tests allein aus. Einzeln: `npm run e2e -- leistung.spec.ts --workers 1`.
+Die Leistungsprüfung (`tests/e2e/leistung.spec.ts`, nur Chromium) bremst den Prozessor vierfach und verlangt an der dichtesten Stelle der Levels 3, 5, 8 und 10 im 95. Perzentil unter 8 ms Rechenzeit je Bild; dazu darf der Speicher nicht wachsen. `npm run e2e` führt sie nach den übrigen Tests allein aus. Einzeln: `npm run e2e -- leistung.spec.ts --workers 1`.
 
 `make schau` legt die Bilder nach `test-results/schau` (anders mit `ORDNER=…`). `FILTER` wählt aus, z. B. `make schau FILTER="level3 844"`; die Bildfolgen der Bewegungen gibt es nur mit `FILTER=bewegung`, das Testlevel mit allen Elementen des Ausbaus (`tests/fixtures/ausbau.ts`) nur mit `FILTER=ausbau`.
 

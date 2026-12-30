@@ -10,7 +10,7 @@ Stand 2026-12-22. «Vorgabe» stammt vom Auftraggeber, alles andere ist Entschei
 **Wäre ein Misserfolg:** Ronja sieht aus wie irgendein Hund. Tippen fühlt sich verzögert an. Kinder bleiben hängen.
 
 ## 2. Geschichte
-Ronja liegt auf dem Sofa und schaut aus dem Fenster. Da machen sich Waschmaschine, Tumbler, Geschirrspüler und Backofen mit ihrer Kuscheldecke davon. Ronja hinterher! Im letzten Level bekommt sie die Decke zurück. Erzählt wird mit 3 Bildern am Anfang, 1 Kapitelbild vor jedem der Levels 1 bis 5 (§13) und 1 am Schluss, je höchstens zwei kurze Sätze, überspringbar.
+Ronja liegt auf dem Sofa und schaut aus dem Fenster. Da machen sich Waschmaschine, Tumbler, Geschirrspüler und Backofen mit ihrer Kuscheldecke davon. Ronja hinterher! In Level 5 bekommt sie die Decke zurück, danach geht es heim (§14). Erzählt wird mit 3 Bildern am Anfang, 1 Kapitelbild vor jedem Level ab 1 (§13, §14) und je 1 nach Level 5 und 10, je höchstens zwei kurze Sätze, überspringbar.
 
 ## 3. Steuerung und Bewegung
 **Vorgabe:** Querformat. Ronja läuft von selbst, Tippen = Springen, länger halten = höher.
@@ -64,6 +64,8 @@ Ronja liegt auf dem Sofa und schaut aus dem Fenster. Da machen sich Waschmaschin
 | 4 | Dorf | 335 | 660 | 6 | Dächer, Backofen, Gerätekombinationen, Wandsprung |
 | 5 | Berge im Schnee | 360 | 820 | 7 | Eis (hier: Absprung-Nachsicht 0), Schneeball, alles kombiniert |
 
+Die Levels 6 bis 10 führen denselben Weg zurück, siehe §14.
+
 Neues kommt zuerst gefahrlos, dann mit Risiko, dann kombiniert. Level n+1 öffnet sich nach Abschluss von n. Das Tutorial ist überspringbar und erklärt mit kurzen Einblendungen; die erste Lücke wartet, bis getippt wird.
 
 ## 6. Punkte und Sterne
@@ -113,7 +115,7 @@ Serie = Summe von (n−1) über das n-te k.o. jeder Serie. Bei Gleichstand liegt
 - Fotos gehen an keinen externen Dienst, für Blender ist das nicht nötig.
 
 ## 9. Bildschirme
-Titel → Levelauswahl → Spiel → Resultat → Bestenliste. Dazu Pause, Spitzname, Dreh-Hinweis. Auf Handy und Tablet steht im Browser zuerst die Anleitung für den Startbildschirm, nach Level 5 führt «Weiter» auf «Das Spiel ist zu Ende!» (beides §13).
+Titel → Levelauswahl → Spiel → Resultat → Bestenliste. Dazu Pause, Spitzname, Dreh-Hinweis. Auf Handy und Tablet steht im Browser zuerst die Anleitung für den Startbildschirm, nach Level 10 führt «Weiter» auf «Das Spiel ist zu Ende!» (beides §13).
 ```
 ┌────────────────────────────────────────────┐
 │ ♥♥♥   🦴 12   Kissen ●●○            [ II ] │
@@ -192,7 +194,35 @@ Gilt für alle Levels, Tests wachen darüber:
 
 ### Vor und nach dem Spiel
 - **Auf den Startbildschirm:** Wer den Link auf Handy oder Tablet im Browser öffnet, sieht zuerst die passende Anleitung für iPhone oder Android. «Ohne Installieren spielen» geht immer; danach öffnet sie ein kleiner Knopf im Titelbild.
-- **Spiel zu Ende:** Nach Level 5 zeigt «Weiter» drei Wege: mehr Sterne sammeln, Highscore verbessern, Ronja TD ausprobieren.
+- **Spiel zu Ende:** Nach Level 10 zeigt «Weiter» drei Wege: mehr Sterne sammeln, Highscore verbessern, Ronja TD ausprobieren.
 - Beides ist ein gemeinsamer Baustein mit ronja-td (`src/gemeinsam/`).
 
 **Fertig heisst** §12, auch für den Ausbau.
+
+## 14. Heimweg: Levels 6 bis 10
+**Vorgabe:** Fünf neue Levels durch bekannte Orte mit neuer Stimmung, je einer neuen Spielidee und einem Kapitelbild. Level 6 ist etwa so schwer wie Level 3, Level 10 etwas schwerer als Level 5. Es bleibt bei einer Taste. Der Hinweg spielt sich genau wie bisher, Bestwerte und Sterne bleiben. Die Gesamtwertung zählt neu bis Level 10.
+
+**Geschichte:** Ronja hat die Decke zurück, es wird Abend, und die Geräte schleichen hinterher. Am Ende war ihnen bloss kalt: Die Decke reicht für alle.
+
+| Nr. | Ort | Tempo px/s | Länge Kacheln | Checkpoints | Neu | Kapiteltext |
+|---|---|---|---|---|---|---|
+| 6 | Berge im Abendrot | 310 | 666 | 5 | Schlitten | Es wird Abend, ab nach Hause! Ivy schiebt den Schlitten an: «Halt dich fest!» |
+| 7 | Dorf bei Nacht | 320 | 647 | 5 | Wäscheleine | Die Geräte schleichen hinterher. Tschiggi zeigt auf die Wäscheleinen: «Die federn!» |
+| 8 | Bach im Gewitter | 330 | 720 | 6 | Seerosen | Es blitzt! Yuki hüpft voraus: «Schnell, die Seerosen sinken!» |
+| 9 | Wald in tiefer Nacht | 345 | 731 | 6 | Glühwürmchen | Stockdunkel! Gaius flüstert: «Die Glühwürmchen zeigen dir den Weg.» |
+| 10 | Garten im Morgengrauen | 365 | 963 | 8 | Rasensprenger, dazu alles vom Heimweg | Die Sonne geht auf! Hera ruft: «Durch den Rasensprenger, gleich bist du daheim!» |
+
+| Element | Verhalten |
+|---|---|
+| Schlitten | Ronja steigt auf und fährt 30 Kacheln weit mit dem 1.3-fachen Tempo. Geräte rammt er weg. Springen geht wie sonst |
+| Wäscheleine | gibt 22 Ticks nach und wirft Ronja mit −860 px/s hoch. Ein Tipp in den letzten 16 Ticks ergibt −1120 px/s |
+| Seerose | sinkt unter Ronja mit 0.9 px je Tick, höchstens 72 px, und steigt danach wieder |
+| Glühwürmchen | Wer den Schwarm berührt, lässt 300 Ticks lang die Äste der Umgebung leuchten; nur dann tragen sie |
+| Rasensprenger | 80 Ticks an, 70 aus, 20 Ticks Vorwarnung. Der Strahl hebt Ronja, schadet nie |
+| Riesentumbler | der Schneeball aus §13 in Wald und Garten |
+
+- **Fair:** Es gelten die Zusagen aus §13: mindestens 8 Ticks für jeden Pflichtsprung, sichere Landung von jedem hohen Weg, kein Herzverlust an Kletterwänden, 5 Ticks Spielraum für jeden Tipp zu einem Kissen. Dazu gelingt der Pflichtweg in jedem Takt des Sprengers, und nach der Wäscheleine landet man mit und ohne Tipp auf festem Boden. Tests in `tests/levels/heimweg-hilfen.ts` wachen darüber.
+- **Karte:** Hinweg und Heimweg sind zwei Seiten derselben Karte, der Heimweg bei Nacht. Er erscheint, sobald Level 5 geschafft ist, auch wenn das vor dem Heimweg war.
+- **Schluss:** Nach Level 5 kommt wie bisher das Schlussbild, dann geht es mit Level 6 weiter. Nach Level 10 schlafen Ronja und die Geräte auf dem Sofa ein, die Hunde davor, danach «Das Spiel ist zu Ende!».
+- **Bild:** Alle Bilder entstehen aus denselben 3D-Szenen mit anderem Licht (`grafik/heimweg.py`; Kapitel, Nachtkarte und Schlussbild in `grafik/heimweg_bilder.py`). Der Boden bleibt nachts heller als die Ferne, damit der Weg sofort zu lesen ist.
+- **Gewitter:** Es hellt alle paar Sekunden einmal sanft auf und flackert nie. Bei reduzierter Bewegung entfällt es ganz.

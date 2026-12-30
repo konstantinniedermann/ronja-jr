@@ -185,7 +185,7 @@ Je Zeile ein offenes Detail, im Sinn der Spezifikation entschieden.
 - iPads und grosse Android-Tablets melden sich als Computer; Touch verrät sie. Ein iPhone mit «Desktop-Website» meldet sich gleich wie ein iPad, darum entscheidet die kurze Bildschirmseite.
 - Die von selbst gezeigte Anleitung legt erst nach dem ersten Tipp einen Eintrag im Verlauf an, weil Browser Einträge ohne Tipp überspringen. Bis dahin verlässt Zurück die Seite, wie auf dem Titelbild.
 - Das App-Symbol des Nachbarspiels liegt als Kopie in `public/icons/`, damit es ohne Netz und mit der CSP geht. `make gemeinsam NACH=…` erneuert es auf beiden Seiten.
-- Nach Level 5 führt «Weiter» immer auf «Das Spiel ist zu Ende!», auch beim zweiten Mal: Die drei Wege gelten dann genauso.
+- Nach Level 10 führt «Weiter» immer auf «Das Spiel ist zu Ende!», auch beim zweiten Mal: Die drei Wege gelten dann genauso.
 
 ## Levels im Ausbau
 - Es bleibt bei drei Kissen je Level. Neue Kissen auf hohen Wegen ersetzen darum bisherige, dort liegen jetzt Knochen.
@@ -197,3 +197,16 @@ Je Zeile ein offenes Detail, im Sinn der Spezifikation entschieden.
 - Die Insel in «Kurz oder weit» (Bach) ist ganz Gegenstrom: Eine Grenze mitten im Landebereich liess denselben Sprung je nach Tick verschieden weit gehen.
 - Unter allen hängenden Wänden liegt durchgehend Boden, davor steht kein Gerät: Dort landet, wer zurückgeworfen wird.
 - Grosse Levels prüft Vitest in drei Dateien gleichzeitig (Start, Abschnitte, Kissen). Die Zeitgrenze von 120 s findet nur Hänger.
+
+## Heimweg
+- Bekannte Orte statt neuer: Kulissen, Kacheln und Menschen gibt es schon, neues Licht reicht für eine neue Stimmung. Die Welt heisst z. B. `berge_abend`; was dort fehlt (Kleider, Sofa, Weste), kommt vom Ort (`ortVon`).
+- Die neuen Dinge gelten nur auf dem Heimweg. Levels 0 bis 5 bleiben Tick für Tick gleich, sonst wären alte Bestwerte nicht mehr vergleichbar.
+- Wer Level 5 vor dem Heimweg geschafft hat, steht im Spielstand bei `unlocked: 5` mit Stern. Beim Lesen öffnet jeder Stern das nächste Level, daraus wird 6.
+- Der Fortschritt ab Level 6 steht zusätzlich unter `ronja-heimweg`. Ein noch offener Tab der Fassung ohne Heimweg streicht beim Speichern alles, was er nicht kennt; beim nächsten Lesen kommt es aus der Zweitschrift zurück.
+- Die Reiter der Bestenliste lassen sich schieben, weil elf nicht nebeneinander passen.
+- Die Karte bleibt auf der Seite, auf der zuletzt gespielt oder geblättert wurde. Nach geschafftem Level 5 zeigt sie den Heimweg.
+- Die Gesamtwertung zählt neu bis Level 10. Die bisherigen Summen bleiben gültig, sie wachsen nur weiter.
+- Nach der Wäscheleine liegen mindestens 13 Kacheln Boden: Mit und ohne Tipp ist der Flug sehr verschieden weit, beide müssen sicher enden.
+- Sprenger und bewegte Plattformen liegen nie direkt hintereinander. Sonst hinge vom Takt ab, ob ein Sprung überhaupt möglich ist.
+- Am Himmel des Gewitters steht kein gemalter Blitz: Er bliebe beim Laufen starr stehen. Das Aufhellen macht das Spiel.
+- Das Grössenbudget des Heimwegs ist eigen (5 MB) und wird in `grafik/pruefen.py` getrennt geprüft, das der bisherigen Welten bleibt bei 8 MB.
