@@ -115,7 +115,7 @@ Serie = Summe von (n−1) über das n-te k.o. jeder Serie. Bei Gleichstand liegt
 - Fotos gehen an keinen externen Dienst, für Blender ist das nicht nötig.
 
 ## 9. Bildschirme
-Titel → Levelauswahl → Spiel → Resultat → Bestenliste. Dazu Pause, Spitzname, Dreh-Hinweis. Auf Handy und Tablet steht im Browser zuerst die Anleitung für den Startbildschirm, nach Level 10 führt «Weiter» auf «Das Spiel ist zu Ende!» (beides §13).
+Titel → Levelauswahl → Spiel → Resultat → Bestenliste. Dazu Pause, Spitzname, Dreh-Hinweis. Auf Handy und Tablet steht im Browser zuerst die Anleitung für den Startbildschirm, nach Level 11 führt «Weiter» auf «Das Spiel ist zu Ende!» (beides §13).
 ```
 ┌────────────────────────────────────────────┐
 │ ♥♥♥   🦴 12   Kissen ●●○            [ II ] │
@@ -194,7 +194,7 @@ Gilt für alle Levels, Tests wachen darüber:
 
 ### Vor und nach dem Spiel
 - **Auf den Startbildschirm:** Wer den Link auf Handy oder Tablet im Browser öffnet, sieht zuerst die passende Anleitung für iPhone oder Android. «Ohne Installieren spielen» geht immer; danach öffnet sie ein kleiner Knopf im Titelbild.
-- **Spiel zu Ende:** Nach Level 10 zeigt «Weiter» drei Wege: mehr Sterne sammeln, Highscore verbessern, Ronja TD ausprobieren.
+- **Spiel zu Ende:** Nach Level 11 zeigt «Weiter» drei Wege: mehr Sterne sammeln, Highscore verbessern, Ronja TD ausprobieren.
 - Beides ist ein gemeinsamer Baustein mit ronja-td (`src/gemeinsam/`).
 
 **Fertig heisst** §12, auch für den Ausbau.
@@ -224,7 +224,7 @@ Gilt für alle Levels, Tests wachen darüber:
 
 - **Fair:** Es gelten die Zusagen aus §13: mindestens 8 Ticks für jeden Pflichtsprung, sichere Landung von jedem hohen Weg, kein Herzverlust an Kletterwänden, 5 Ticks Spielraum für jeden Tipp zu einem Kissen. Der Sprenger kennt keinen Takt, den man treffen muss: Zum Kissen über ihm genügt ein Tipp in einem Fenster von mindestens 30 Ticks. Nach der Wäscheleine landet man mit und ohne Tipp auf festem Boden. Tests in `tests/levels/heimweg-hilfen.ts` wachen darüber.
 - **Karte:** Hinweg und Heimweg sind zwei Seiten derselben Karte, der Heimweg bei Nacht. Er erscheint, sobald Level 5 geschafft ist, auch wenn das vor dem Heimweg war.
-- **Schluss:** Nach Level 5 kommt wie bisher das Schlussbild, dann geht es mit Level 6 weiter. Nach Level 10 schlafen Ronja und die Geräte auf dem Sofa ein, die Hunde davor, danach «Das Spiel ist zu Ende!».
+- **Schluss:** Nach Level 5 kommt wie bisher das Schlussbild, dann geht es mit Level 6 weiter. Nach dem letzten Level des Heimwegs (Level 11, §15) schlafen Ronja und die Geräte auf dem Sofa ein, die Hunde davor, danach «Das Spiel ist zu Ende!».
 - **Bild:** Alle Bilder entstehen aus denselben 3D-Szenen mit anderem Licht (`grafik/heimweg.py`; Kapitel, Nachtkarte und Schlussbild in `grafik/heimweg_bilder.py`). Der Boden bleibt nachts heller als die Ferne, damit der Weg sofort zu lesen ist.
 - **Gewitter:** Es hellt alle paar Sekunden einmal sanft auf und flackert nie. Bei reduzierter Bewegung entfällt es ganz.
 
