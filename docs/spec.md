@@ -64,7 +64,7 @@ Ronja liegt auf dem Sofa und schaut aus dem Fenster. Da machen sich Waschmaschin
 | 4 | Dorf | 335 | 660 | 6 | Dächer, Backofen, Gerätekombinationen, Wandsprung |
 | 5 | Berge im Schnee | 360 | 820 | 7 | Eis (hier: Absprung-Nachsicht 0), Schneeball, alles kombiniert |
 
-Die Levels 6 bis 10 führen denselben Weg zurück, siehe §14.
+Die Levels 6 bis 10 führen denselben Weg zurück, siehe §14, Level 11 endet daheim (§15).
 
 Neues kommt zuerst gefahrlos, dann mit Risiko, dann kombiniert. Level n+1 öffnet sich nach Abschluss von n. Das Tutorial ist überspringbar und erklärt mit kurzen Einblendungen; die erste Lücke wartet, bis getippt wird.
 
@@ -200,6 +200,7 @@ Gilt für alle Levels, Tests wachen darüber:
 **Fertig heisst** §12, auch für den Ausbau.
 
 ## 14. Heimweg: Levels 6 bis 10
+(Level 11 und neuer Schluss: §15)
 **Vorgabe:** Fünf neue Levels durch bekannte Orte mit neuer Stimmung, je einer neuen Spielidee und einem Kapitelbild. Level 6 ist etwa so schwer wie Level 3, Level 10 etwas schwerer als Level 5. Es bleibt bei einer Taste. Der Hinweg spielt sich genau wie bisher, Bestwerte und Sterne bleiben. Die Gesamtwertung zählt neu bis Level 10.
 
 **Geschichte:** Ronja hat die Decke zurück, es wird Abend, und die Geräte schleichen hinterher. Am Ende war ihnen bloss kalt: Die Decke reicht für alle.
@@ -210,11 +211,11 @@ Gilt für alle Levels, Tests wachen darüber:
 | 7 | Dorf bei Nacht | 320 | 647 | 5 | Wäscheleine | Die Geräte schleichen hinterher. Tschiggi zeigt auf die Wäscheleinen: «Die federn!» |
 | 8 | Bach im Gewitter | 330 | 720 | 6 | Seerosen | Es blitzt! Yuki hüpft voraus: «Schnell, die Seerosen sinken!» |
 | 9 | Wald in tiefer Nacht | 345 | 731 | 6 | Glühwürmchen | Stockdunkel! Gaius flüstert: «Die Glühwürmchen zeigen dir den Weg.» |
-| 10 | Garten im Morgengrauen | 365 | 963 | 8 | Rasensprenger, dazu alles vom Heimweg | Die Sonne geht auf! Hera ruft: «Durch den Rasensprenger, gleich bist du daheim!» |
+| 10 | Garten im Morgengrauen | 365 | 963 | 8 | Rasensprenger, dazu Rasenmäher, Leine, Seerosen und Liegestühle | Die Sonne geht auf! Hera ruft: «Durch den Rasensprenger, gleich bist du daheim!» |
 
 | Element | Verhalten |
 |---|---|
-| Schlitten | Ronja steigt auf und fährt 30 Kacheln weit mit dem 1.3-fachen Tempo. Geräte rammt er weg. Springen geht wie sonst |
+| Schlitten, im Garten ein Rasenmäher | Ronja steigt auf und fährt 30 Kacheln weit mit dem 1.3-fachen Tempo. Geräte rammt er weg. Springen geht wie sonst |
 | Wäscheleine | gibt 22 Ticks nach und wirft Ronja mit −860 px/s hoch. Ein Tipp in den letzten 16 Ticks ergibt −1120 px/s |
 | Seerose | sinkt unter Ronja mit 0.9 px je Tick, höchstens 72 px, und steigt danach wieder |
 | Glühwürmchen | Wer den Schwarm berührt, lässt 300 Ticks lang die Äste der Umgebung leuchten; nur dann tragen sie |
@@ -226,3 +227,28 @@ Gilt für alle Levels, Tests wachen darüber:
 - **Schluss:** Nach Level 5 kommt wie bisher das Schlussbild, dann geht es mit Level 6 weiter. Nach Level 10 schlafen Ronja und die Geräte auf dem Sofa ein, die Hunde davor, danach «Das Spiel ist zu Ende!».
 - **Bild:** Alle Bilder entstehen aus denselben 3D-Szenen mit anderem Licht (`grafik/heimweg.py`; Kapitel, Nachtkarte und Schlussbild in `grafik/heimweg_bilder.py`). Der Boden bleibt nachts heller als die Ferne, damit der Weg sofort zu lesen ist.
 - **Gewitter:** Es hellt alle paar Sekunden einmal sanft auf und flackert nie. Bei reduzierter Bewegung entfällt es ganz.
+
+## 15. Daheim und Albtraum: Levels 11 bis 14
+**Vorgabe:** Der Heimweg bekommt wie der Hinweg sechs Orte, der letzte ist daheim. Was nicht zu Ort und Tageszeit passt, fliegt aus Level 10. Dazu eine dunkle Spezialwelt mit drei Levels, die erst mit 30 Sternen erscheint und vorher durch nichts angedeutet wird. Sie ist kaum zu schaffen, braucht die Fähigkeiten zwingend und ist brutal, ab 18. Es trifft alle: Geräte, Ronja, die Hundefamilie und die Menschen.
+
+### Level 10 überarbeitet
+Kein Schlitten und keine Glühwürmchen am hellen Morgen: Ronja fährt auf dem Rasenmäher, statt leuchtender Äste gibt es Liegestühle über Gräben.
+
+### Level 11: Daheim
+Haus am Morgen, gleich schnell wie Level 10. Die Geräte kehren an ihre Plätze zurück. Sofas, Regale, Wäscheleinen in der Waschküche, der Riesentumbler im Flur. Es gelten alle Zusagen aus §13 und §14. Das Schlussbild auf dem Sofa und «Das Spiel ist zu Ende!» kommen neu nach Level 11. Die Gesamtwertung zählt bis Level 11, das sind 33 Sterne.
+
+### Albtraum: Levels 12 bis 14
+Unter der Decke schläft Ronja ein und träumt: Die Geräte sind besessen und schlachten alle ab.
+
+| Nr. | Ort | Zwingend nötig |
+|---|---|---|
+| 12 | Blutwald | Segeln, Aufwind, Seerosen, Irrlichter mit Knochenästen |
+| 13 | Schlachtdorf | Wandsprung, Leine im richtigen Moment, Abprall von Geräten |
+| 14 | Höllenhaus | alles, schneller, mit dem Riesentumbler im Nacken |
+
+- **Freischalten:** ab 30 Sternen aus den Levels 1 bis 11, je Name. Vorher gibt es keinen Knopf, kein Schloss, keinen Reiter und keinen Text dazu. Danach erscheint in der Levelauswahl ein dritter Weg.
+- **Ab 18:** Vor dem ersten Betreten je Name steht eine Warnung, die man bestätigen muss. Das ist eine Hürde, kein Jugendschutz.
+- **Härte:** höchstens zwei Menschen als Checkpoints, keine Rettungsblase, keine Hinweise. Ohne Herzen beginnt das Level von vorn.
+- **Schaffbar bleibt es:** Der Bot beendet jedes Level fehlerfrei mit einem Tick Spielraum je Tipp, und jedes Kissen ist zu holen. Ohne Segeln oder ohne Wandsprung geht es nachweislich nicht, je nachdem, was das Level verlangt.
+- **Wertung:** Die drei Levels haben eigene Reiter in der Bestenliste, sichtbar erst nach dem Freischalten, und zählen weder für «Gesamt» noch für die 33 Sterne.
+- **Bild und Ton:** Comic-Splatter aus eigenen Blender-Skripten: Blut spritzt und bleibt liegen, Körperteile fliegen, Menschen werden nach der Umarmung zerrissen. Musik in Moll.
