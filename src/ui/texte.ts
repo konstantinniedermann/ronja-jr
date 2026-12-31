@@ -116,7 +116,7 @@ export const MENUE = {
   hinweg: 'Hinweg',
   /** Erst ab 30 Sternen */
   albtraum: 'Albtraum',
-  albtraumWohin: 'Wach auf, Ronja!',
+  albtraumWohin: 'Wach auf!',
   albtraumErwacht: 'Etwas ist erwacht. Schau auf die Karte.',
   ab18: 'Ab 18 Jahren',
   ab18Text:

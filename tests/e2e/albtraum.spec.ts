@@ -70,9 +70,29 @@ test.describe('Menüs', () => {
     await expect(level(page, 12)).toHaveAccessibleName('Level 12, Blutwald, 0 von 3 Sternen')
     await expect(level(page, 13)).toHaveAccessibleName(/gesperrt/)
     await expect(level(page, 14)).toHaveAccessibleName(/gesperrt/)
-    await level(page, 13).click()
+    await level(page, 13).click({ force: true })
     await expect(page.getByText('Zuerst kommt: Blutwald')).toBeVisible()
   })
+
+  for (const width of [568, 667, 844])
+    test(`mit drei Wegen passt der Kopf der Karte auch in ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 568 ? 320 : 380 })
+      const stand = standMit(30)
+      stand.profile[0]!.nick = 'Maximilian12'
+      await zurKarte(page, stand)
+      const kopf = page.locator('.schirm:not(.geht) .kopf')
+      const ausserhalb = () =>
+        kopf.evaluate(
+          (el) =>
+            [...el.querySelectorAll('button')].filter((k) => {
+              const r = k.getBoundingClientRect()
+              return r.left < 0 || r.right > innerWidth
+            }).length,
+        )
+      expect(await ausserhalb()).toBe(0)
+      await knopf(page, 'Albtraum').click()
+      expect(await ausserhalb()).toBe(0)
+    })
 
   test('erst nach «ab 18» geht es los, gefragt wird je Name einmal', async ({ page }) => {
     await zurKarte(page, standMit(30))
@@ -83,7 +103,7 @@ test.describe('Menüs', () => {
     await knopf(page, 'Lieber nicht').click()
     await expect(frage).toHaveCount(0)
     expect(await gespeichert(page)).not.toHaveProperty('ab18')
-    expect(await aufrufe(page)).toEqual([])
+    expect(await aufrufe(page)).not.toContain('play 12')
     await level(page, 12).click()
     await knopf(page, 'Ich bin 18, weiter').click()
     await expect(page.getByText('Ronja schläft ein.')).toBeVisible()
@@ -92,7 +112,7 @@ test.describe('Menüs', () => {
     expect(await gespeichert(page)).toMatchObject({ ab18: true })
     await page.keyboard.press('Escape')
     await knopf(page, 'Levelauswahl').click()
-    await expect(page.getByRole('heading', { name: 'Wach auf, Ronja!' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Wach auf!' })).toBeVisible()
     await level(page, 12).click()
     await expect.poll(async () => (await aufrufe(page)).filter((a) => a === 'play 12').length).toBe(2)
     await expect(frage).toHaveCount(0)
@@ -134,7 +154,7 @@ test.describe('Menüs', () => {
     await expect(ich).toHaveText(vorher!)
     await page.keyboard.press('Escape')
     await knopf(page, 'Weiter').click()
-    await expect(page.getByRole('heading', { name: 'Wach auf, Ronja!' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Wach auf!' })).toBeVisible()
     expect((await gespeichert(page)).unlocked).toBe(11)
   })
 

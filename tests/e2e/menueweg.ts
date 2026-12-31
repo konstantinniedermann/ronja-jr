@@ -65,6 +65,7 @@ export async function tippeInsLevel(page: Page, id: LevelId, stand: unknown): Pr
   }, stand)
   await page.goto('?test')
   await page.getByRole('button', { name: 'Spielen', exact: true }).tap()
+  if (id > 11) await page.getByRole('button', { name: 'Albtraum', exact: true }).tap()
   const ort = page.locator(`.schirm:not(.geht) [data-level="${id}"]`)
   await expect(ort).toBeVisible()
   await ort.tap()

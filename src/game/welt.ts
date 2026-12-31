@@ -113,6 +113,8 @@ export class Welt {
   private readonly blitz: Phaser.GameObjects.Image | null = null
   private readonly art: Record<TileArt | 'strom_vor' | 'strom_zurueck', string>
   private readonly aufwind: Aufwind
+  /** Im Albtraum fliesst Blut. */
+  private readonly wasserFarbe: number
   readonly stroemung: Stroemung | null
   private readonly rand: Record<RandArt, string | null>
   /** Spalten ohne Boden: Dort wird es nach unten dunkel, damit keine Lücke wie ein Weg aussieht. */
@@ -133,6 +135,7 @@ export class Welt {
     this.ferne = ebene(0)
     this.vorne = ebene(2)
     this.mitteBilder = kunst.mitte()
+    this.wasserFarbe = level.world.endsWith('_blut') ? 0xff3a30 : 0xffffff
     const { abgruende, senken } = luecken(level)
     this.abgruende = abgruende
     const abgrund = kunst.fuellung('abgrund')
@@ -295,6 +298,7 @@ export class Welt {
         .setPosition(x, y)
         .setDepth(tiefe)
         .setFlipX(false)
+        .setTint(0xffffff)
         .setDisplaySize(TILE, TILE)
         .setVisible(true)
     }
@@ -310,7 +314,8 @@ export class Welt {
         if (k === 'leer') continue
         if (k === 'wasser') {
           // Die oberste Reihe zeichnet zeichneWasser, damit sie sich bewegt.
-          if (r > 0 && art(r - 1, c) === 'wasser') setze(this.art.wasser, f, x, y, EBENE.wasser)
+          if (r > 0 && art(r - 1, c) === 'wasser')
+            setze(this.art.wasser, f, x, y, EBENE.wasser).setTint(this.wasserFarbe)
           continue
         }
         if (k === 'einweg') {
@@ -364,14 +369,16 @@ export class Welt {
             .tileSprite(0, 0, 16, 16, this.art.wasser, '__BASE')
             .setOrigin(0)
             .setTileScale(0.5)
-            .setDepth(EBENE.wasser),
+            .setDepth(EBENE.wasser)
+            .setTint(this.wasserFarbe),
         )
         this.wellen.push(
           this.szene.add
             .tileSprite(0, 0, 16, 16, 'welle', '__BASE')
             .setOrigin(0)
             .setTileScale(0.5)
-            .setDepth(EBENE.wasser + 0.1),
+            .setDepth(EBENE.wasser + 0.1)
+            .setTint(this.wasserFarbe),
         )
       }
       const y = w.r * TILE

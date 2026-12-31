@@ -732,6 +732,20 @@ input {
   align-items: center;
   gap: 0.6rem;
 }
+.wegwechsel {
+  display: flex;
+  gap: 0.6rem;
+}
+/* Stehen zwei Wege zur Wahl, reicht der Platz auf kleinen Handys nicht mehr für den Titel. */
+@media (max-width: 760px) {
+  .kopf:has(.wegwechsel > :nth-child(2)) h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .kopf:has(.wegwechsel > :nth-child(2)) .spieler-knopf {
+    margin-left: auto;
+  }
+}
 .kopf h2 {
   flex: 1;
   color: #fff;
@@ -799,7 +813,7 @@ input {
 }
 /* Der Albtraum ist die Nachtkarte in Blutrot. */
 .karte.albtraum .landschaft {
-  filter: sepia(1) hue-rotate(-50deg) saturate(5) brightness(0.55);
+  filter: sepia(1) hue-rotate(-50deg) saturate(4) brightness(0.4);
 }
 .karte.albtraum .spur {
   fill: #e5484f;
