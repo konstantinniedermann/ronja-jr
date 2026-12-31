@@ -531,7 +531,7 @@ export class Objekte {
     zeigeBild(f.bild, folgen.ruhe, bildNummer(folgen.ruhe, zeit))
     f.bild.setPosition(x, y)
 
-    const hier = e.phase === 'aktiv' && Math.abs(s.player.x - e.x) < SIZE[e.kind][0]
+    const hier = e.phase === 'aktiv' && Math.abs(s.player.x - e.x) < (SIZE.ronja[0] + SIZE[e.kind][0]) / 2
     const u = hier ? umarmung(s, anteil) : null
     const drin = u?.phase === 'arme'
     if (this.blut && e.phase === 'aktiv' && zerrissen(u, e.kind === 'ziel')) {

@@ -118,6 +118,21 @@ test.describe('Menüs', () => {
     await expect(frage).toHaveCount(0)
   })
 
+  test('ein neuer Name sieht davon nichts, auch wenn zuletzt die Albtraum-Karte offen war', async ({
+    page,
+  }) => {
+    await zurKarte(page, standMit(30))
+    await knopf(page, 'Albtraum').click()
+    await expect(page.getByRole('heading', { name: 'Wach auf!' })).toBeVisible()
+    await knopf(page, /Spieler wechseln/).click()
+    await knopf(page, 'Neuer Name').click()
+    await page.locator('#spitzname').fill('Kind')
+    await knopf(page, 'Fertig').click()
+    await expect(page.getByRole('heading', { name: 'Wohin gehts?' })).toBeVisible()
+    await expect(page.locator('.schirm:not(.geht)')).not.toContainText(/Albtraum|Blutwald|Wach auf/)
+    await expect(level(page, 0)).toBeVisible()
+  })
+
   test('ohne Herzen beginnt das Level von vorn statt am letzten Menschen', async ({ page }) => {
     await zurKarte(page, standVor(12, best))
     await knopf(page, 'Albtraum').click()

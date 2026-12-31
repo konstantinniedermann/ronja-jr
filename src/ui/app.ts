@@ -290,7 +290,14 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
     )
   }
 
+  /** Jemand anderes spielt: Was die Karte zuletzt zeigte, geht diesen Namen nichts an. */
+  function vergissKarte() {
+    kartenseite = undefined
+    erwacht = false
+  }
+
   function zeigeLevels() {
+    if (kartenseite === 'albtraum' && !albtraumOffen(aktiv())) kartenseite = undefined
     void ladeVor()
     verlasseSpiel()
     zeige(
@@ -317,8 +324,7 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
         stand,
         waehle: (nr) => {
           storage.update({ aktiv: nr })
-          erwacht = false
-          kartenseite = undefined
+          vergissKarte()
           zeigeLevels()
         },
         neu: () => frageName(zeigeLevels, zeigeSpieler),
@@ -335,7 +341,9 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
         return urteil === 'ok' ? null : MENUE.nameFehler[urteil]
       },
       fertig: (nick) => {
+        const vorher = storage.get().aktiv
         storage.update(benenne(storage.get(), nick))
+        if (storage.get().aktiv !== vorher) vergissKarte()
         schliesseDialog()
         fertig()
       },

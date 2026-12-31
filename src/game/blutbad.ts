@@ -108,9 +108,10 @@ export class Blutbad {
   zerfetze(x: number, y: number, n: number, wucht = 1): void {
     this.spritze(x, y, 10 + n * 3, wucht)
     this.lache(x, y, 0.7 + n * 0.06)
+    const erstes = this.stueckNr
     for (let i = 0; i < n; i++) {
       const s = this.stuecke[this.stueckNr++ % MAX_STUECKE]!
-      zeigeBild(s.bild, this.kunst.sprite(`stueck_${GLIEDER[(i + this.stueckNr) % GLIEDER.length]!}`), 0)
+      zeigeBild(s.bild, this.kunst.sprite(`stueck_${GLIEDER[(erstes + i) % GLIEDER.length]!}`), 0)
       s.bild
         .setOrigin(0.5, 1 - (2 * MITTE + 16) / s.bild.frame.realHeight)
         .setPosition(x + zufall(-14, 14), y + zufall(-14, 14))

@@ -7,7 +7,6 @@ export const level10 = parseLevel(
     hints: [
       { abschnitt: 1, spalte: 2, textKey: 'sprenger', waitForTap: false },
       { abschnitt: 4, spalte: 1, textKey: 'rasenmaeher', waitForTap: false },
-      { abschnitt: 4, spalte: 1, textKey: 'rasenmaeher', waitForTap: false },
       { abschnitt: 10, spalte: 4, textKey: 'verfolger', waitForTap: false },
     ],
   },

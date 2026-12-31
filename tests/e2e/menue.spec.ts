@@ -628,6 +628,8 @@ const kapitelbild = (page: Page) => page.locator('.schirm:not(.geht) .comic-bild
 test('vor dem ersten Start jedes Levels kommt einmal sein Kapitelbild, dann lädt das Level', async ({
   page,
 }) => {
+  // Elf Levels nacheinander, neben anderen Browsern dauert das.
+  test.setTimeout(120_000)
   await mitKapiteln(page, { 1: 'geschichte/2.webp' })
   await mitStand(page, [
     { nick: 'Mia', unlocked: 11, kapitel: [] },
