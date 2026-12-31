@@ -43,8 +43,7 @@ import {
   SEEROSE_TIEF,
   SIZE,
   SPRENGER_AN,
-  SPRENGER_AUS,
-  SPRENGER_WARNUNG,
+  SPRENGER_WARNT,
   LEINE_TICKS,
   LEUCHTEN_TICKS,
   TILE,
@@ -178,12 +177,10 @@ function bewegt(e: EntityState, def: EntityDef, level: LevelDef, ronjaX: number)
       return { ...e, timer, x, vx: (x - e.x) * HZ }
     }
     case 'sprenger': {
-      const timer = (e.timer + 1) % (SPRENGER_AUS + SPRENGER_AN)
-      return {
-        ...e,
-        timer,
-        phase: timer < SPRENGER_AUS - SPRENGER_WARNUNG ? 'ruhe' : timer < SPRENGER_AUS ? 'warnung' : 'aktiv',
-      }
+      const abstand = Math.abs(e.x - ronjaX)
+      const phase =
+        abstand < SPRENGER_AN ? 'aktiv' : abstand < SPRENGER_WARNT && e.x > ronjaX ? 'warnung' : 'ruhe'
+      return phase === e.phase ? e : { ...e, phase }
     }
     case 'seerose': {
       // 'aktiv' setzt trittAuf in jedem Tick, in dem Ronja darauf steht.

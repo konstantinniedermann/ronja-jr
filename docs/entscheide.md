@@ -207,6 +207,7 @@ Je Zeile ein offenes Detail, im Sinn der Spezifikation entschieden.
 - Die Karte bleibt auf der Seite, auf der zuletzt gespielt oder geblättert wurde. Nach geschafftem Level 5 zeigt sie den Heimweg.
 - Die Gesamtwertung zählt neu bis Level 10. Die bisherigen Summen bleiben gültig, sie wachsen nur weiter.
 - Nach der Wäscheleine liegen mindestens 13 Kacheln Boden: Mit und ohne Tipp ist der Flug sehr verschieden weit, beide müssen sicher enden.
-- Sprenger und bewegte Plattformen liegen nie direkt hintereinander. Sonst hinge vom Takt ab, ob ein Sprung überhaupt möglich ist.
+- Der Sprenger lief zuerst nach der Uhr. Weil Ronja von selbst läuft, liess sich der Takt nicht beeinflussen, nur Glück half. Darum wartet er jetzt auf sie.
+- Sprenger und bewegte Plattformen liegen nie direkt hintereinander. Sonst hinge vom Takt der Plattform ab, ob ein Sprung überhaupt möglich ist.
 - Am Himmel des Gewitters steht kein gemalter Blitz: Er bliebe beim Laufen starr stehen. Das Aufhellen macht das Spiel.
 - Das Grössenbudget des Heimwegs ist eigen (5 MB) und wird in `grafik/pruefen.py` getrennt geprüft, das der bisherigen Welten bleibt bei 8 MB.

@@ -113,10 +113,9 @@ export const SEEROSE_STEIGT = 0.6
 export const SEEROSE_TIEF = 72
 /** So lange tragen die Äste, nachdem Ronja einen Schwarm Glühwürmchen berührt hat. */
 export const LEUCHTEN_TICKS = 300
-export const SPRENGER_AUS = 70
-export const SPRENGER_AN = 80
-/** Die letzten Ticks der Ruhezeit gluckst er. */
-export const SPRENGER_WARNUNG = 20
+/** Der Rasensprenger wartet auf Ronja: so viele px vor ihr gluckst er, dann läuft der Strahl, bis sie vorbei ist. */
+export const SPRENGER_WARNT = 340
+export const SPRENGER_AN = 220
 export const SPRENGER_VY = -620
 export const SPRENGER_KRAFT = 9000
 

@@ -218,10 +218,10 @@ Gilt für alle Levels, Tests wachen darüber:
 | Wäscheleine | gibt 22 Ticks nach und wirft Ronja mit −860 px/s hoch. Ein Tipp in den letzten 16 Ticks ergibt −1120 px/s |
 | Seerose | sinkt unter Ronja mit 0.9 px je Tick, höchstens 72 px, und steigt danach wieder |
 | Glühwürmchen | Wer den Schwarm berührt, lässt 300 Ticks lang die Äste der Umgebung leuchten; nur dann tragen sie |
-| Rasensprenger | 80 Ticks an, 70 aus, 20 Ticks Vorwarnung. Der Strahl hebt Ronja, schadet nie |
+| Rasensprenger | wartet auf Ronja: gluckst ab 340 px vor ihr, spritzt ab 220 px, bis sie vorbei ist. Der Strahl hebt sie auch ohne Tipp, schadet nie |
 | Riesentumbler | der Schneeball aus §13 in Wald und Garten |
 
-- **Fair:** Es gelten die Zusagen aus §13: mindestens 8 Ticks für jeden Pflichtsprung, sichere Landung von jedem hohen Weg, kein Herzverlust an Kletterwänden, 5 Ticks Spielraum für jeden Tipp zu einem Kissen. Dazu gelingt der Pflichtweg in jedem Takt des Sprengers, und nach der Wäscheleine landet man mit und ohne Tipp auf festem Boden. Tests in `tests/levels/heimweg-hilfen.ts` wachen darüber.
+- **Fair:** Es gelten die Zusagen aus §13: mindestens 8 Ticks für jeden Pflichtsprung, sichere Landung von jedem hohen Weg, kein Herzverlust an Kletterwänden, 5 Ticks Spielraum für jeden Tipp zu einem Kissen. Der Sprenger kennt keinen Takt, den man treffen muss: Zum Kissen über ihm genügt ein Tipp in einem Fenster von mindestens 30 Ticks. Nach der Wäscheleine landet man mit und ohne Tipp auf festem Boden. Tests in `tests/levels/heimweg-hilfen.ts` wachen darüber.
 - **Karte:** Hinweg und Heimweg sind zwei Seiten derselben Karte, der Heimweg bei Nacht. Er erscheint, sobald Level 5 geschafft ist, auch wenn das vor dem Heimweg war.
 - **Schluss:** Nach Level 5 kommt wie bisher das Schlussbild, dann geht es mit Level 6 weiter. Nach Level 10 schlafen Ronja und die Geräte auf dem Sofa ein, die Hunde davor, danach «Das Spiel ist zu Ende!».
 - **Bild:** Alle Bilder entstehen aus denselben 3D-Szenen mit anderem Licht (`grafik/heimweg.py`; Kapitel, Nachtkarte und Schlussbild in `grafik/heimweg_bilder.py`). Der Boden bleibt nachts heller als die Ferne, damit der Weg sofort zu lesen ist.

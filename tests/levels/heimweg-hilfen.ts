@@ -4,7 +4,7 @@ import { LEVELS } from '../../src/levels'
 import type { LevelDef, LevelId, SimState } from '../../src/shared/types'
 import { amCheckpoint } from '../../src/sim/bot'
 import { fest } from '../../src/sim/entities'
-import { HZ, SIZE, SPRENGER_AN, SPRENGER_AUS, TILE } from '../../src/sim/constants'
+import { HZ, SIZE, TILE } from '../../src/sim/constants'
 import { createSim, step } from '../../src/sim/sim'
 import { haengendeWaende, rueckwurf } from './rueckwurf'
 
@@ -122,20 +122,9 @@ export function pruefeHeimweg(id: LevelId): void {
   it.each(anfaenge)(
     `Level ${id} lässt ab %s an jeder Gefahr mindestens 8 Ticks für einen Sprung ohne Pirouette`,
     (_, start) => {
-      // Der Sprenger läuft mit der Uhr: Der Weg muss in jedem Takt gelingen.
-      const dauer = SPRENGER_AUS + SPRENGER_AN
-      const takte = level.entities.some((e) => e.kind === 'sprenger') ? [0, 25, 50, 75, 100, 125] : [0]
-      for (const takt of takte) {
-        const entities = start.entities.map((e) =>
-          e.kind === 'sprenger' ? { ...e, timer: (e.timer + takt) % dauer } : e,
-        )
-        const { stellen, ende } = gehe(pflicht, { ...start, entities })
-        expect(
-          stellen.filter((f) => f.fenster < 8),
-          `Takt ${takt}`,
-        ).toEqual([])
-        expect(['schmust', 'ziel']).toContain(ende.status)
-      }
+      const { stellen, ende } = gehe(pflicht, start)
+      expect(stellen.filter((f) => f.fenster < 8)).toEqual([])
+      expect(['schmust', 'ziel']).toContain(ende.status)
     },
   )
 
@@ -185,22 +174,21 @@ export function pruefeHeimweg(id: LevelId): void {
 
   const sprenger = level.entities.filter((e) => e.kind === 'sprenger')
   it.runIf(sprenger.length > 0)(
-    `Level ${id}: Kein Rasensprenger wirft Ronja in Gefahr, egal in welchem Takt`,
+    `Level ${id}: Jeder Rasensprenger hebt Ronja ohne Tipp hoch und wirft sie nie in Gefahr`,
     () => {
       for (const q of sprenger)
-        for (let timer = 0; timer < SPRENGER_AUS + SPRENGER_AN; timer += 5) {
+        for (let dx = 300; dx < 310; dx++) {
           const s0 = createSim(level)
-          let s: SimState = {
-            ...s0,
-            entities: s0.entities.map((e) => (e.id === q.id ? { ...e, timer } : e)),
-            player: { ...s0.player, x: q.x - 90, y: q.y },
-          }
+          let s: SimState = { ...s0, player: { ...s0.player, x: q.x - dx, y: q.y } }
           let boden = 0
+          let hoch = 0
           for (let i = 0; i < 300 && boden < 30 && s.status === 'laeuft'; i++) {
             s = step(s, level, AUS)
-            expect(schaden(s), `Sprenger in Spalte ${q.x / TILE}, Takt ${timer}`).toBeUndefined()
+            expect(schaden(s), `Sprenger in Spalte ${q.x / TILE}`).toBeUndefined()
+            hoch = Math.max(hoch, q.y - s.player.y)
             boden = s.player.onGround && s.player.x > q.x + 80 ? boden + 1 : 0
           }
+          expect(hoch).toBeGreaterThan(300)
         }
     },
   )

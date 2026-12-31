@@ -6,7 +6,8 @@ import {
   SCHLITTEN_TEMPO,
   SCHLITTEN_WEG,
   SIZE,
-  SPRENGER_AUS,
+  SPRENGER_AN,
+  SPRENGER_WARNT,
   TILE,
 } from '../../src/sim/constants'
 import { AUS, BODEN, HALT, Lauf, START_X, TIPP, bau, fallend } from './hilfen'
@@ -167,27 +168,29 @@ describe('Glühwürmchen', () => {
 })
 
 describe('Rasensprenger', () => {
-  const level = bau({ objekte: [['sprenger', START_X + 40]] })
-  const mitTimer = (timer: number) => {
-    const l = new Lauf(level)
-    return new Lauf(level, {
-      entities: [{ ...l.s.entities[0]!, timer }],
-      player: { x: START_X + 40 },
-    })
-  }
+  const Q = START_X + 700
+  const level = bau({ objekte: [['sprenger', Q]] })
   it('hebt Ronja mit seinem Strahl hoch, auch ohne Tipp', () => {
-    const l = mitTimer(SPRENGER_AUS)
+    const l = new Lauf(level)
     let hoch = 0
-    for (let i = 0; i < 60; i++) {
+    while (l.s.player.x < Q + 200) {
       l.tick()
       hoch = Math.max(hoch, BODEN - l.s.player.y)
     }
-    expect(hoch).toBeGreaterThan(100)
+    expect(hoch).toBeGreaterThan(300)
     expect(l.anzahl('sprenger')).toBe(1)
     expect(l.s.hearts).toBe(3)
   })
-  it('tut in der Pause nichts', () => {
-    const l = mitTimer(0).tick(AUS, 20)
-    expect(l.s.player.onGround).toBe(true)
+  it('wartet auf Ronja: erst Ruhe, dann Vorwarnung, dann Strahl', () => {
+    const l = new Lauf(level)
+    const phase = () => l.s.entities[0]!.phase
+    l.tick()
+    expect(phase()).toBe('ruhe')
+    l.bis((s) => s.player.x > Q - SPRENGER_WARNT + 10)
+    expect(phase()).toBe('warnung')
+    l.bis((s) => s.player.x > Q - SPRENGER_AN + 10)
+    expect(phase()).toBe('aktiv')
+    l.bis((s) => s.player.x > Q + SPRENGER_AN + 10)
+    expect(phase()).toBe('ruhe')
   })
 })
