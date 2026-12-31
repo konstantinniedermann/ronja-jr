@@ -197,7 +197,8 @@ def aufstellung(name, bild, kanten, groesse):
         pruefe(b - 8 <= rechts - links <= b + frei, f"{bild}: {rechts - links:.0f} px breit, SIZE {b}")
     pruefe(abs(rechts - b / 2) <= (22 if art == "plattform" else 16 if art == "checkpoint" else 12 if name.endswith("_ko") else 6), f"{bild}: rechte Kante bei {rechts:.0f} px, SIZE {b / 2:.0f}")
     # Sterne beim k.o. und das Kopfteil des Liegestuhls ragen über die Trefferfläche, die Liegefläche selbst nicht.
-    hoch = 16 if name.endswith("_ko") else 18 if name == "sofa_garten" else 10
+    # Das Lenkrad des Rasenmähers steht vor Ronja, sie sitzt auf dem Deck darunter.
+    hoch = 32 if name == "schlitten_garten_morgen" else 16 if name.endswith("_ko") else 18 if name == "sofa_garten" else 10
     pruefe(h - 4 <= oben <= h + hoch, f"{bild}: {oben:.0f} px hoch, SIZE {h}")
 
 

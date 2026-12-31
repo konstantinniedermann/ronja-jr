@@ -316,6 +316,9 @@ def rasenmaeher(t=0.0):
     kiste((-0.02, 0, 0.07), (0.5, 0.34, 0.09), stoff("#4d4a59"), rund=0.03, unten=True)
     kiste((-0.02, 0, 0.17), (1.16, 0.3, 0.13), stoff("#e2473f", schatten=0.7), rund=0.045, unten=True)
     kiste((-0.02, 0, 0.29), (0.9, 0.27, 0.04), stoff("#5a5560"), rund=0.015, unten=True, linie=0.011)
+    # Lenkrad vor Ronjas Pfoten, hinten der Grasfang
+    rohr([(0.42, 0, 0.29), (0.34, 0, 0.5)], 0.018, gummi, linie=0.009, je=1)
+    rohr([(0.27, 0, 0.47), (0.41, 0, 0.545)], 0.026, gummi, linie=0.011, je=1)
     kugel((0.555, -0.09, 0.235), (0.028, 0.045, 0.036), stoff("#fff2a8", matt=True), linie=0.01)
     kiste((0.12, -0.155, 0.235), (0.62, 0.012, 0.026), stoff("#ffffff", matt=True), rund=0.005, linie=0)
     for i in range(9):

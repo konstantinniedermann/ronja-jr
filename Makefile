@@ -41,6 +41,7 @@ grafik: ## Alle Bilder neu rendern und packen (dauert, ohne Bash-Sandbox)
 	$(BLENDER) grafik/kapitel.py
 	$(BLENDER) grafik/karte.py
 	$(BLENDER) grafik/heimweg.py
+	$(BLENDER) grafik/albtraum.py
 	$(BLENDER) grafik/heimweg_bilder.py
 	uv run --no-project --python 3.13 --with pillow python grafik/packen.py
 	uv run --no-project --python 3.13 --with pillow python grafik/pruefen.py
