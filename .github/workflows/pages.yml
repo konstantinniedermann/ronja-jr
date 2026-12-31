@@ -12,6 +12,21 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  # Die Leveltests rechnen lange: auf mehrere Rechner verteilt bleiben sie weit unter der Zeitgrenze.
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        teil: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test -- --shard=${{ matrix.teil }}/4
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -23,14 +38,13 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run lint
-      - run: npm test
       - run: npm run build
       - run: node tools/pages-check.mjs dist
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
   deploy:
-    needs: build
+    needs: [test, build]
     # Nur hier: npm-Pakete laufen nie mit diesen Rechten.
     permissions:
       pages: write
