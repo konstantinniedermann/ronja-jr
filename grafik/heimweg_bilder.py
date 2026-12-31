@@ -1,6 +1,6 @@
-"""Kapitelbilder 6 bis 10, Schlussbild des Heimwegs (1600 × 900) und die Nachtfassung der Karte.
+"""Kapitelbilder 6 bis 14, Schlussbild des Heimwegs (1600 × 900) und die Nachtfassung der Karte.
 
-grafik/blender.sh grafik/heimweg_bilder.py [6 7 8 9 10 schluss karte] [--probe]
+grafik/blender.sh grafik/heimweg_bilder.py [6 … 14 schluss karte] [--probe]
 Auf breiten Handys zeigt das Spiel nur die mittleren 60 Prozent der Höhe, dort liegt alles Wichtige.
 """
 import math
@@ -9,6 +9,7 @@ import sys
 
 from PIL import Image
 
+import albtraum as grauen
 import haus as hausteile
 import karte as tagkarte
 from formen import (
@@ -301,6 +302,122 @@ def schluss():
                 rohr([(xa, 0.1, za), (xb, 0.1, zb)], 0.03, stoff("#ffffff", matt=True), linie=0, je=1)
 
 
+def zimmer(wand, streifen, holz, dielen, fenster):
+    """Stube von vorn: Wand, Boden, Sockel und ein Fenster mit Himmel."""
+    kiste((0, 2.4, 2), (16, 0.1, 8), stoff(wand, matt=True, muster=("streifen", streifen, 4.5, 0, 0.5)), rund=0, linie=0)
+    boden(holz, ("streifen", dielen, 3.1, 1, 0.5))
+    kiste((0, 2.3, 0.16), (16, 0.12, 0.32), stoff("#fbf4e6"), rund=0.02)
+    kiste((-2.3, 2.3, 2.45), (1.75, 0.16, 1.5), stoff("#fffaf0"), rund=0.03)
+    with leuchtend():
+        kiste((-2.3, 2.2, 2.45), (1.5, 0.04, 1.25), verlauf(fenster), rund=0, linie=0)
+    for a, b in (((0.07, 0.06, 1.25), (-2.3, 2.12, 2.45)), ((1.5, 0.06, 0.07), (-2.3, 2.12, 2.45))):
+        kiste(b, a, stoff("#fffaf0"), rund=0.01)
+
+
+def daheim():
+    """Ava und Ronja sausen durch die Stube, die Geräte trotten an ihre Plätze zurück."""
+    perspektive((0.0, -9.0, 1.9), (0.0, 0, 1.15), 46)
+    beleuchte((1.0, 0.88, 0.78, 1.0))
+    zimmer("#a9bd97", "#a1b58f", "#cf9258", "#c4864c", [(1.8, "#ffe9b4"), (2.4, "#ffd0b8"), (3.1, "#a9c4e8")])
+    with gruppe((2.55, 1.35, 0), groesse=2.2):
+        sofa()
+    for i, n in enumerate(GERAETE):
+        geraet_stellen(n, (-3.5 + 0.92 * i, 1.35 + 0.1 * (i % 2), 0), 24, 1.2, beine=(0.1, 0.45, 0.7, 0.95)[i])
+    teppich(0.2, -0.6, 3.1, 0.75)
+    hund_einsetzen("ronja", "lauf", (-0.75, -0.7, 0.05), -14, 1.9, phase=0.05, maul=1.0)
+    hund_einsetzen("ava", "sprung", (1.7, -0.6, 0.45), -14, 1.75, kopf=(-110, 6, 0), maul=0.9)
+    staub((-1.75, -0.7, 0.1), 3, 0.1, 3)
+    for z in (0.6, 0.95, 1.3):
+        strich(-3.3, -2.3 + 0.2 * z, -0.8, z)
+
+
+def blutmond(x, z, r):
+    with leuchtend():
+        for k in range(5):
+            kugel((x, 58.2 + 0.2 * k, z), (r * (1.3 + 0.4 * k), 0.02, r * (1.3 + 0.4 * k)), durchsichtig("#ff2a1a", 0.12), linie=0, fein=3)
+        kugel((x, 58, z), (r, 0.05, r), stoff("#e8402c", matt=True), linie=0, fein=3)
+        for s in (-1, 1):
+            kugel((x + s * r * 0.36, 57.8, z + r * 0.12), (r * 0.24, 0.05, r * 0.28), stoff("#6d0f12", matt=True), linie=0, fein=2)
+        for i in range(5):
+            kiste((x + (i - 2) * r * 0.17, 57.8, z - r * 0.45), (r * 0.05, 0.05, r * 0.24), stoff("#6d0f12", matt=True), rund=0, linie=0)
+
+
+def albtraum_wald():
+    """Ronja allein vor dem Blutwald, Gaius liegt zerfleischt am Weg, an den Ästen hängen die Opfer."""
+    himmel([(-2, "#8a1814"), (6, "#3d0a12"), (22, "#120308")])
+    perspektive((0.0, -9.0, 1.6), (0.0, 0, 1.16), 46)
+    blutmond(4.5, 9.5, 2.0)
+    beleuchte((0.16, 0.06, 0.07, 0.5))
+    r = random.Random(3)
+    for i in range(13):
+        x = -13 + i * 2.2 + r.uniform(-0.5, 0.5)
+        rohr([(x, 20, 0), (x + 0.1, 20, 5), (x, 20, 12)], [0.42, 0.34, 0.28], stoff("#8a6a52"), linie=0)
+    for x in (-3.6, 3.7):
+        rohr([(x, 2.5, -0.1), (x - 0.1, 2.5, 1.8), (x, 2.5, 5)], [0.55, 0.4, 0.36], stoff("#7d5a43", schatten=0.7))
+        s = 1 if x < 0 else -1
+        rohr([(x, 2.4, 3.1), (x + s * 0.9, 2.3, 3.3), (x + s * 1.9, 2.3, 3.15)], [0.18, 0.12, 0.05], stoff("#7d5a43", schatten=0.7))
+    with leuchtend():
+        for x in (-2.3, 2.3):
+            grauen.gehaengter(x, 2.15, 2.1, 0.85, "#2a0508", mit=x < 0)
+    beleuchte((0.62, 0.36, 0.36, 0.6))
+    boden("#6d5a4a", ("flecken", "#5f4438", 1.6, 0.55))
+    beleuchte((0.95, 0.72, 0.70, 0.85))
+    with gruppe((1.45, -0.9, 0.02), groesse=1.75):
+        grauen.toter_hund("gaius")
+    with gruppe((3.1, 0.2, 0), groesse=1.3):
+        grauen.pfaehle()
+    with gruppe((-3.0, -0.4, 0), groesse=1.5):
+        grauen.berg()
+    hund_einsetzen("ronja", "steh", (-1.0, -0.8, 0.02), -18, 1.9, kopf=(-10, -4, 0), ohr=(0.1, 0.1), maul=0.2)
+
+
+def albtraum_dorf():
+    """Tschiggi liegt unter der Darmleine, die Geräte zerren an den Resten."""
+    himmel([(-2, "#9a1c12"), (6, "#480c12"), (22, "#150408")])
+    perspektive((0.0, -10.5, 1.8), (0.0, 0, 1.3), 46)
+    blutmond(-1.5, 11.6, 1.7)
+    beleuchte((0.24, 0.10, 0.10, 0.5))
+    hausteile.FENSTERLICHT = "#ff3a1c"
+    for i in range(7):
+        dorfhaus((-7.5 + i * 2.5, 13 + i % 2, 0), 2.3, 1.7 + 0.4 * (i % 3), "#e8c4a5", "#a85a42", giebel=i % 2 == 0, tuer=False, start=i)
+    beleuchte((0.42, 0.22, 0.22, 0.5))
+    boden("#a89a8a", ("flecken", "#8a5a50", 1.2, 0.6))
+    for x, d, s in ((-4.3, "#b5583c", 1), (4.4, "#a84f38", 2)):
+        dorfhaus((x, 2.6, 0), 2.9, 1.9, "#d8c0a0", d, start=s)
+    beleuchte((0.92, 0.66, 0.64, 0.85))
+    with gruppe((1.0, 0.5, 0), groesse=2.0):
+        grauen.darmleine(0.14)
+    for n, x, y, g in (("backofen", -2.75, 0.3, 1.7), ("waschmaschine", -1.55, 0.8, 1.6), ("tumbler", 3.1, 0.3, 1.6)):
+        with gruppe((x, y, 0), (0, 0, 24 if x < 0 else -14), g):
+            grauen.geraet(n, "ruhe", 0.0)
+    with gruppe((1.35, -1.5, 0.02), groesse=1.6):
+        grauen.toter_hund("tschiggi")
+    hund_einsetzen("ronja", "sprung", (-0.5, -1.6, 0.4), -14, 1.7, maul=0.8)
+
+
+def albtraum_haus():
+    """Das eigene Wohnzimmer als Schlachthaus: Hera auf dem Teppich, die Geräte warten schon."""
+    perspektive((0.0, -9.0, 1.9), (0.0, 0, 1.15), 46)
+    beleuchte((0.55, 0.24, 0.24, 0.6))
+    zimmer("#a9bd97", "#93a583", "#b07a48", "#8a5230", [(1.8, "#ff4a1c"), (2.4, "#b01810"), (3.1, "#4a0a10")])
+    with leuchtend():
+        for k, (x, z, g) in enumerate(((-0.7, 2.75, 0.4), (1.3, 3.0, 0.5), (3.4, 2.4, 0.35), (-3.7, 2.2, 0.3))):
+            grauen.spritzer(x, z, 2.28, g, k, 14)
+            grauen.laeufe(x - 0.35, x + 0.35, z, 2.27, k, 6, 1.5)
+        for x in (-0.2, 2.5):
+            grauen.fleischhaken(x, 3.0, 4.6, 1.9)
+            grauen.gehaengter(x, 2.2, 1.85, 0.8, "#4a0a10", mit=x < 0)
+    beleuchte((0.98, 0.70, 0.66, 0.85))
+    for n, x, y in (("tumbler", 0.35, 0.9), ("geschirrspueler", 1.45, 0.6), ("backofen", 2.55, 0.8), ("waschmaschine", 3.6, 0.4)):
+        with gruppe((x, y, 0), (0, 0, 14), 1.75):
+            grauen.geraet(n, "ruhe", 0.0)
+    with gruppe((1.2, -1.5, 0.03), groesse=1.7):
+        grauen.toter_hund("hera")
+    with gruppe((-3.0, 0.5, 0), groesse=1.5):
+        grauen.hackstock()
+    hund_einsetzen("ronja", "steh", (-1.55, -1.0, 0.03), -14, 1.9, kopf=(-8, -4, 0), ohr=(0.1, 0.1), maul=0.5)
+
+
 def schlafend(name):
     """Ein Gerät ohne Beine mit geschlossenen Augen: Lider liegen über den Augen."""
     import geraete
@@ -347,7 +464,7 @@ def nachtkarte():
             kugel((x, 10.9, z), (0.017, 0.01, 0.017), stoff("#f4ffb8", matt=True), linie=0, fein=1)
 
 
-BILDER = {"6": berge, "7": dorf, "8": bach, "9": wald, "10": garten, "schluss": schluss, "karte": nachtkarte}
+BILDER = {"6": berge, "7": dorf, "8": bach, "9": wald, "10": garten, "11": daheim, "12": albtraum_wald, "13": albtraum_dorf, "14": albtraum_haus, "schluss": schluss, "karte": nachtkarte}
 
 if __name__ == "__main__":
     probe = "--probe" in sys.argv

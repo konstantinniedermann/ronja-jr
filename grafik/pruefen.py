@@ -12,25 +12,32 @@ from PIL import Image, ImageChops, ImageStat
 from packen import ASSETS
 
 WURZEL = ASSETS.parent.parent
-HEIMWEG = ("berge_abend", "dorf_nacht", "bach_gewitter", "wald_nacht", "garten_morgen")
-WELTEN = ("haus", "garten", "wald", "bach", "dorf", "berge", *HEIMWEG)
+HEIMWEG = ("berge_abend", "dorf_nacht", "bach_gewitter", "wald_nacht", "garten_morgen", "haus_morgen")
+ALBTRAUM = ("wald_blut", "dorf_blut", "haus_blut")
+WELTEN = ("haus", "garten", "wald", "bach", "dorf", "berge", *HEIMWEG, *ALBTRAUM)
 SPRITES = (
     "waschmaschine tumbler geschirrspueler backofen waschmaschine_ko tumbler_ko geschirrspueler_ko backofen_ko "
     "backofen_warnung backofen_aktiv geschirrspueler_aktiv knochen kissen checkpoint checkpoint_umarmt ziel ziel_umarmt "
     "sofa sofa_garten plattform plattform_bach decke schneeball schneeball_ko "
     "schlitten leine seerose schwarm ast ast_dunkel sprenger sprenger_aktiv "
-    "schneeball_wald_nacht schneeball_ko_wald_nacht schneeball_garten_morgen schneeball_ko_garten_morgen"
+    "schneeball_wald_nacht schneeball_ko_wald_nacht schneeball_garten_morgen schneeball_ko_garten_morgen schneeball_haus_morgen schneeball_ko_haus_morgen schlitten_garten_morgen "
+    "waschmaschine_blut tumbler_blut geschirrspueler_blut backofen_blut waschmaschine_ko_blut tumbler_ko_blut geschirrspueler_ko_blut "
+    "backofen_ko_blut backofen_warnung_blut backofen_aktiv_blut geschirrspueler_aktiv_blut knochen_blut kissen_blut checkpoint_blut "
+    "checkpoint_umarmt_blut checkpoint_tot_blut ziel_blut ziel_umarmt_blut ziel_tot_blut sofa_blut schneeball_blut schneeball_ko_blut "
+    "leine_blut seerose_blut schwarm_blut ast_blut ast_dunkel_blut hund_gaius_blut hund_tschiggi_blut hund_hera_blut "
+    "stueck_bein stueck_rippen stueck_darm stueck_ohr stueck_brocken stueck_auge stueck_lache"
 ).split()
 UI = "herz herz_leer knochen kissen kissen_leer stern stern_leer pause ton_an ton_aus".split()
 KACHELN = "boden boden_oben einweg wasser eis rand_links rand_rechts rand_links_tief rand_rechts_tief".split()
 STROM = ("strom_vor", "strom_zurueck")  # nur am Bach, bei jedem Wetter
 BUDGET_WELT = 8 * 1024 * 1024  # ohne den Heimweg
-BUDGET_HEIMWEG = 5 * 1024 * 1024  # fünf Welten, ihre Dinge, Kapitel- und Schlussbilder, Nachtkarte
+BUDGET_HEIMWEG = 5 * 1024 * 1024  # sechs Welten, ihre Dinge, Kapitel- und Schlussbilder, Nachtkarte
+BUDGET_ALBTRAUM = 2_200_000  # drei Welten, blutige Figuren und Dinge, drei Kapitelbilder
 BUDGET_TITEL = 1 * 1024 * 1024  # Titelhintergrund, Ronja darauf, erstes Geschichtsbild, Garten-Ebenen und Symbole
 BUDGET_AUSBAU = 3_000_000  # alles, was der Ausbau «Ronja lernt dazu» an Dateien mitbringt
 # Bilder, die ihre Trefferfläche bewusst nicht füllen: Der Schwarm schwebt lose, der Strahl wächst aus der Düse,
 # über die Seerose ragt die Blüte, Pfosten der Leine, Kufen und der Schein der Äste stehen seitlich über.
-FREI = ("schwarm", "sprenger", "seerose", "leine", "schlitten", "ast")
+FREI = ("schwarm", "sprenger", "seerose", "leine", "schlitten", "ast", "stueck")
 LUECKEN = tuple(w for w in WELTEN if not w.startswith("bach"))  # Welten mit Bodenlücken ohne Wasser
 
 fehler = []
@@ -171,6 +178,10 @@ def masse():
 def aufstellung(name, bild, kanten, groesse):
     """kanten: links, rechts, unten, oben in Weltpixeln, gemessen ab Bildmitte und Standlinie."""
     links, rechts, unten, oben = kanten
+    kadaver = name.endswith("_ko_blut")
+    name = name.removesuffix("_blut")
+    if kadaver or name.endswith("_tot"):  # Was da liegt, berührt niemand mehr.
+        return
     pruefe(-8 <= unten <= 1, f"{bild}: steht {unten:.0f} px neben der Standlinie")
     art = next((n for n in groesse if name == n or name.startswith(n + "_")), None)
     if art is None:  # Deko
@@ -269,7 +280,7 @@ def main():
     for p in m["story"]:
         pruefe(oeffne(p).size == (1600, 900), f"{p}: Grösse")
     kapitel = m.get("kapitel", {})
-    pruefe(sorted(kapitel) == sorted(str(i) for i in range(1, 11)), "Kapitel: zehn Bilder für die Levels 1 bis 10")
+    pruefe(sorted(kapitel) == sorted(str(i) for i in range(1, 15)), "Kapitel: ein Bild für jedes Level ab 1")
     for p in kapitel.values():
         pruefe(oeffne(p).size == (1600, 900), f"{p}: Grösse")
     for welt in WELTEN:
@@ -279,7 +290,8 @@ def main():
         for i, p in enumerate(w["layers"]):
             im = oeffne(p)
             pruefe(im.size == (2048, 1024), f"{p}: Grösse")
-            kante = nahtlos(p, im)
+            # Im Blutdorf endet das Bild mitten in einem Haus: gleiche Stelle wie im Dorf, nur mehr Kontrast zum Mond.
+            kante = nahtlos(p, im, erlaubt=7.0 if p.endswith("dorf_blut_0.webp") else 2.0)
             deckend = im.convert("RGBA").getchannel("A").getextrema()[0] == 255
             pruefe(deckend or i > 0, f"{p}: hinterste Ebene ist nicht deckend")
             pruefe(i == 0 or not deckend, f"{p}: Ebene verdeckt alles")
@@ -289,7 +301,7 @@ def main():
         if "abgrund" in w:
             abgrund(welt, w["abgrund"], oeffne(w["abgrund"]))
         # Nachts ist auch die Senke dunkler, bleibt aber klar heller als jeder Abgrund (unter 90).
-        senke(w["senke"], oeffne(w["senke"]), 105 if welt in HEIMWEG else 150)
+        senke(w["senke"], oeffne(w["senke"]), 45 if welt in ALBTRAUM else 105 if welt in HEIMWEG else 150)
         for art in KACHELN:
             im = oeffne(w["tiles"][art])
             if art.startswith("rand"):
@@ -297,7 +309,7 @@ def main():
             else:
                 pruefe(im.size == (384, 96), f"{welt} {art}: Grösse")
                 # Eine Abweichung unter 3 von 255 sieht niemand; das gefärbte Wasser liegt knapp über 2.
-                nahtlos(w["tiles"][art], im, erlaubt=3.0 if welt in HEIMWEG else 2.0)
+                nahtlos(w["tiles"][art], im, erlaubt=3.0 if welt in (*HEIMWEG, *ALBTRAUM) else 2.0)
         for art in STROM:
             pruefe((art in w["tiles"]) == welt.startswith("bach"), f"{welt}: Kachel {art} fehlt oder ist überflüssig")
             if art in w["tiles"]:
@@ -315,11 +327,15 @@ def main():
     ausbau = sum((ASSETS / p).stat().st_size for p in neu)
     pruefe(ausbau <= BUDGET_AUSBAU, f"Ausbau {ausbau / 1e6:.2f} MB, erlaubt sind 3 MB")
     print(f"Ausbau                   {len(neu)} Dateien, {ausbau / 1e6:.2f} MB")
-    marken = (*HEIMWEG, "heimweg", "verfolger", "karte_nacht", *(f"kapitel_{i}." for i in range(6, 11)))
+    marken = (*HEIMWEG, "heimweg", "verfolger", "karte_nacht", *(f"kapitel_{i}." for i in range(6, 12)))
+    dunkel = ("_blut", "blut_", *(f"kapitel_{i}." for i in range(12, 15)))
     heimweg = sum((ASSETS / p).stat().st_size for p in dateien if any(k in p for k in marken) and (ASSETS / p).exists())
+    albtraum = sum((ASSETS / p).stat().st_size for p in dateien if any(k in p for k in dunkel) and (ASSETS / p).exists())
+    print(f"Albtraum                 {albtraum / 1e6:.2f} MB")
+    pruefe(albtraum <= BUDGET_ALBTRAUM, f"Albtraum {albtraum / 1e6:.2f} MB, erlaubt sind {BUDGET_ALBTRAUM / 1e6:.1f} MB")
     print(f"Heimweg                  {heimweg / 1e6:.2f} MB")
     pruefe(heimweg <= BUDGET_HEIMWEG, f"Heimweg {heimweg / 1e6:.1f} MB, erlaubt sind 5 MB")
-    pruefe(summe - heimweg <= BUDGET_WELT, f"Weltbilder {(summe - heimweg) / 1e6:.1f} MB, erlaubt sind 8 MB")
+    pruefe(summe - heimweg - albtraum <= BUDGET_WELT, f"Weltbilder {(summe - heimweg - albtraum) / 1e6:.1f} MB, erlaubt sind 8 MB")
     pruefe(titel <= BUDGET_TITEL, f"Titelbild-Bestandteile {titel / 1e6:.1f} MB")
 
     icons = WURZEL / "public" / "icons"

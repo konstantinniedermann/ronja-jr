@@ -1,6 +1,6 @@
-"""Der Heimweg (docs/spec.md §14): dieselben Orte zu einer anderen Tageszeit und die neuen Dinge darin.
+"""Der Heimweg und der Albtraum (docs/spec.md §14 und §15): dieselben Orte zu einer anderen Tageszeit und die neuen Dinge darin.
 
-grafik/blender.sh grafik/heimweg.py [berge_abend dorf_nacht bach_gewitter wald_nacht garten_morgen dinge] [--nur=ebenen|mitte|abgrund|senke|boden|deko|ort] [--probe]
+grafik/blender.sh grafik/heimweg.py [berge_abend … garten_morgen haus_morgen wald_blut dorf_blut haus_blut dinge] [--nur=ebenen|mitte|abgrund|senke|boden|deko|ort] [--probe]
 Die Szenen stammen aus welten.py und werden mit neuem Licht gerendert: Jede Farbe wird getönt (formen.beleuchte),
 Himmel, Mond, Fenster und Laternen leuchten selbst. --probe: nur die Ebenen, klein, in den Arbeitsordner.
 """
@@ -76,6 +76,18 @@ def morgen():
         kugel((x, 57, z), (b, 0.01, 0.05), stoff("#ffd3c4", matt=True), linie=0, fein=2)
 
 
+def blutnacht():
+    """Blutmond mit Totenkopf hinter schwarzen Schwaden."""
+    schein(7.2, 3.75, 0.95, "#ff2a1a", 5, 0.1)
+    kugel((7.2, 58, 3.75), (0.78, 0.02, 0.78), stoff("#e8402c", matt=True), linie=0, fein=3)
+    for dx, dz, b, h in ((-0.27, 0.1, 0.19, 0.22), (0.27, 0.1, 0.19, 0.22), (0, -0.2, 0.07, 0.12)):
+        kugel((7.2 + dx, 57.9, 3.75 + dz), (b, 0.01, h), stoff("#6d0f12", matt=True), linie=0, fein=2)
+    for i in range(5):
+        kiste((7.2 - 0.26 + 0.13 * i, 57.9, 3.3), (0.035, 0.01, 0.17), stoff("#6d0f12", matt=True), rund=0.01, linie=0)
+    for x, z, b in ((1.4, 4.2, 1.7), (4.2, 3.6, 1.5), (8.6, 4.5, 1.5), (7.0, 3.25, 1.1), (2.6, 3.1, 1.0)):
+        kugel((x, 57, z), (b, 0.01, 0.07), stoff("#2a070c", matt=True), linie=0, fein=2)
+
+
 # licht: je Ebene (hinten, Mitte, vorne), boden: Kacheln, Zierde und Lücken. Der Boden bleibt heller als die Ferne,
 # damit der Weg auch nachts sofort zu lesen ist.
 WELTEN = {
@@ -99,6 +111,23 @@ WELTEN = {
         "ort": "garten", "himmel": ([(0.8, "#fff0c8"), (2.0, "#ffd0b8"), (3.6, "#d9bfe0"), (5.2, "#93b6e6")], morgen),
         "licht": ((1.0, 0.80, 0.78, 0.9), (1.0, 0.82, 0.74, 0.95), (0.80, 0.70, 0.72, 0.95)), "boden": (1.0, 0.88, 0.80, 1.0), "fenster": "#ffdc8a",
     },
+    "haus_morgen": {
+        "ort": "haus", "himmel": ([(0.8, "#fff0c8"), (2.0, "#ffd0b8"), (3.6, "#d9bfe0"), (5.2, "#93b6e6")], morgen),
+        "licht": ((1.0, 0.84, 0.72, 1.0), (1.0, 0.85, 0.72, 1.0), (0.92, 0.76, 0.68, 1.0)), "boden": (1.0, 0.90, 0.78, 1.0), "fenster": None,
+    },
+    # Der Albtraum: Der Boden bleibt deutlich heller als alles dahinter, sonst wäre er unfair statt schwer.
+    "wald_blut": {
+        "ort": "wald", "himmel": ([(0.6, "#7a1414"), (2.6, "#3d0a12"), (5.2, "#120308")], blutnacht),
+        "licht": ((0.20, 0.05, 0.06, 0.5), (0.17, 0.07, 0.08, 0.45), (0.10, 0.03, 0.04, 0.5)), "boden": (0.62, 0.36, 0.36, 0.55), "fenster": None,
+    },
+    "dorf_blut": {
+        "ort": "dorf", "himmel": ([(0.6, "#8a1c12"), (2.6, "#480c12"), (5.2, "#150408")], blutnacht),
+        "licht": ((0.22, 0.07, 0.07, 0.5), (0.24, 0.10, 0.10, 0.45), (0.13, 0.05, 0.06, 0.5)), "boden": (0.66, 0.42, 0.42, 0.5), "fenster": "#ff3a1c",
+    },
+    "haus_blut": {
+        "ort": "haus", "himmel": ([(0.6, "#a02010"), (2.6, "#5a0e12"), (5.2, "#1a0408")], blutnacht),
+        "licht": ((0.26, 0.08, 0.08, 0.5), (0.26, 0.10, 0.10, 0.5), (0.14, 0.05, 0.05, 0.5)), "boden": (0.70, 0.40, 0.38, 0.6), "fenster": None,
+    },
 }
 
 
@@ -112,6 +141,11 @@ def stelle_ein(welt, licht):
 def glanzlichter(welt, i):
     """Was es nur nachts gibt: Laternen im Dorf, Augenpaare und Glühwürmchen im Wald, Morgennebel im Garten."""
     r = random.Random(11 + i)
+    if welt.endswith("_blut"):
+        from albtraum import schauplatz
+        with leuchtend():
+            schauplatz(welt, i, r)
+        return
     with leuchtend():
         if welt == "dorf_nacht" and i == 1:
             for x in (0.9, 3.4, 6.2, 8.6):
@@ -215,6 +249,8 @@ def boden(welt):
 
 
 def deko(welt):
+    if welt.endswith("_blut"):
+        return  # grafik/albtraum.py: Die drei Welten teilen sich ihre Zierde.
     ort, bilder = WELTEN[welt]["ort"], {}
     for ding, (bau, groesse) in welten.DEKO[ort].items():
         szene(32)
@@ -264,6 +300,26 @@ def waescheleine(tief):
         tuch(lambda u, v, x=x, b=b, lang=lang: (x + (u - 0.5) * b, -0.07 + 0.02 * math.sin(u * 11 + x), z(x + (u - 0.5) * b) - lang * (1 - v) + 0.012 * math.sin(u * 9)), stoff(f, schatten=0.76), 0.02, nu=20, nv=8, linie=0.012)
         for dx in (-0.35, 0.35):
             kiste((x + dx * b, -0.1, z(x + dx * b)), (0.03, 0.03, 0.08), stoff("#fff6e0"), rund=0.008, linie=0.008)
+
+
+def rasenmaeher(t=0.0):
+    """Roter Aufsitzmäher mit den Massen des Schlittens, 1.2 × 0.36: Ronja steht auf dem flachen Deck."""
+    gummi = stoff("#3b3a42")
+    for x, r in ((-0.42, 0.115), (0.4, 0.095)):
+        for y in (0.15, -0.17):
+            with gruppe((x, y, r), (90, 0, 0)):
+                zylinder((0, 0, -0.04), r, 0.08, gummi, linie=0.013)
+                zylinder((0, 0, 0.042), r * 0.5, 0.006, stoff("#ffd34d", matt=True), linie=0.007)
+                for k in range(3):
+                    w = -TAU * t / 3 + k * TAU / 3
+                    rohr([(0, 0, 0.05), (r * 0.42 * math.cos(w), r * 0.42 * math.sin(w), 0.05)], 0.009, stoff("#8a5a1c", matt=True), linie=0, je=1)
+    kiste((-0.02, 0, 0.07), (0.5, 0.34, 0.09), stoff("#4d4a59"), rund=0.03, unten=True)
+    kiste((-0.02, 0, 0.17), (1.16, 0.3, 0.13), stoff("#e2473f", schatten=0.7), rund=0.045, unten=True)
+    kiste((-0.02, 0, 0.29), (0.9, 0.27, 0.04), stoff("#5a5560"), rund=0.015, unten=True, linie=0.011)
+    kugel((0.555, -0.09, 0.235), (0.028, 0.045, 0.036), stoff("#fff2a8", matt=True), linie=0.01)
+    kiste((0.12, -0.155, 0.235), (0.62, 0.012, 0.026), stoff("#ffffff", matt=True), rund=0.005, linie=0)
+    for i in range(9):
+        platte(blatt_umriss(0.12, 0.03), 0.01, stoff(("#6fbf3f", "#8fd65a")[i % 2]), (-0.27 + 0.065 * i, -0.2, 0.0), (0, (i * 37) % 50 - 25, 0), linie=0.006)
 
 
 def seerose():
@@ -368,6 +424,7 @@ def dinge():
     beleuchte(None)
     satz = {
         "schlitten": (1, 1, (416, 160), lambda t: schlitten()),
+        "schlitten_garten_morgen": (3, 14, (416, 160), rasenmaeher),
         "leine": (4, 1, (512, 224), lambda t: waescheleine(0.36 * t * 4 / 3)),
         "seerose": (1, 1, (480, 160), lambda t: seerose()),
         "schwarm": (8, 10, (256, 256), schwarm),
@@ -392,7 +449,7 @@ def dinge():
             raise SystemExit(f"{blatt}: mehr als eine Atlasseite")
         eintrag = {n: {"atlas": seiten[0], "frames": f, "fps": fps} for n, (f, fps) in sprites.items()}
         if blatt == "verfolger":
-            eintrag = {f"{n}_{welt}": e for n, e in eintrag.items() for welt in ("wald_nacht", "garten_morgen")}
+            eintrag = {f"{n}_{welt}": e for n, e in eintrag.items() for welt in ("wald_nacht", "garten_morgen", "haus_morgen")}
         teil_schreiben("welt", {"sprites": eintrag})
 
 

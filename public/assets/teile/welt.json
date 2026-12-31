@@ -3,6 +3,10 @@
  "kapitel": {
   "1": "geschichte/kapitel_1.webp",
   "10": "geschichte/kapitel_10.webp",
+  "11": "geschichte/kapitel_11.webp",
+  "12": "geschichte/kapitel_12.webp",
+  "13": "geschichte/kapitel_13.webp",
+  "14": "geschichte/kapitel_14.webp",
   "2": "geschichte/kapitel_2.webp",
   "3": "geschichte/kapitel_3.webp",
   "4": "geschichte/kapitel_4.webp",
@@ -20,11 +24,15 @@
   "berge": "orte/berge.webp",
   "berge_abend": "orte/berge_abend.webp",
   "dorf": "orte/dorf.webp",
+  "dorf_blut": "orte/dorf_blut.webp",
   "dorf_nacht": "orte/dorf_nacht.webp",
   "garten": "orte/garten.webp",
   "garten_morgen": "orte/garten_morgen.webp",
   "haus": "orte/haus.webp",
+  "haus_blut": "orte/haus_blut.webp",
+  "haus_morgen": "orte/haus_morgen.webp",
   "wald": "orte/wald.webp",
+  "wald_blut": "orte/wald_blut.webp",
   "wald_nacht": "orte/wald_nacht.webp"
  },
  "schluss": {
@@ -51,11 +59,25 @@
     "heimweg_ast_0"
    ]
   },
+  "ast_blut": {
+   "atlas": "blut_dinge_0.json",
+   "fps": 1,
+   "frames": [
+    "ast_blut_0"
+   ]
+  },
   "ast_dunkel": {
    "atlas": "heimweg_0.json",
    "fps": 1,
    "frames": [
     "heimweg_ast_dunkel_0"
+   ]
+  },
+  "ast_dunkel_blut": {
+   "atlas": "blut_dinge_0.json",
+   "fps": 1,
+   "frames": [
+    "ast_dunkel_blut_0"
    ]
   },
   "backofen": {
@@ -82,6 +104,26 @@
     "backofen_aktiv_5"
    ]
   },
+  "backofen_aktiv_blut": {
+   "atlas": "blut_geraete_0.json",
+   "fps": 14,
+   "frames": [
+    "backofen_aktiv_blut_0",
+    "backofen_aktiv_blut_1",
+    "backofen_aktiv_blut_2",
+    "backofen_aktiv_blut_3"
+   ]
+  },
+  "backofen_blut": {
+   "atlas": "blut_geraete_0.json",
+   "fps": 8,
+   "frames": [
+    "backofen_blut_0",
+    "backofen_blut_1",
+    "backofen_blut_2",
+    "backofen_blut_3"
+   ]
+  },
   "backofen_ko": {
    "atlas": "objekte_0.json",
    "fps": 10,
@@ -94,6 +136,15 @@
     "backofen_ko_5"
    ]
   },
+  "backofen_ko_blut": {
+   "atlas": "blut_geraete_0.json",
+   "fps": 8,
+   "frames": [
+    "backofen_ko_blut_0",
+    "backofen_ko_blut_1",
+    "backofen_ko_blut_2"
+   ]
+  },
   "backofen_warnung": {
    "atlas": "objekte_0.json",
    "fps": 12,
@@ -102,6 +153,15 @@
     "backofen_warnung_1",
     "backofen_warnung_2",
     "backofen_warnung_3"
+   ]
+  },
+  "backofen_warnung_blut": {
+   "atlas": "blut_geraete_0.json",
+   "fps": 12,
+   "frames": [
+    "backofen_warnung_blut_0",
+    "backofen_warnung_blut_1",
+    "backofen_warnung_blut_2"
    ]
   },
   "checkpoint": {
@@ -126,6 +186,23 @@
     "checkpoint_berge_3",
     "checkpoint_berge_4",
     "checkpoint_berge_5"
+   ]
+  },
+  "checkpoint_blut": {
+   "atlas": "blut_menschen_0.json",
+   "fps": 7,
+   "frames": [
+    "checkpoint_blut_0",
+    "checkpoint_blut_1",
+    "checkpoint_blut_2",
+    "checkpoint_blut_3"
+   ]
+  },
+  "checkpoint_tot_blut": {
+   "atlas": "blut_menschen_0.json",
+   "fps": 7,
+   "frames": [
+    "checkpoint_tot_blut_0"
    ]
   },
   "checkpoint_umarmt": {
@@ -162,6 +239,16 @@
     "checkpoint_umarmt_berge_3",
     "checkpoint_umarmt_berge_4",
     "checkpoint_umarmt_berge_5"
+   ]
+  },
+  "checkpoint_umarmt_blut": {
+   "atlas": "blut_menschen_0.json",
+   "fps": 7,
+   "frames": [
+    "checkpoint_umarmt_blut_0",
+    "checkpoint_umarmt_blut_1",
+    "checkpoint_umarmt_blut_2",
+    "checkpoint_umarmt_blut_3"
    ]
   },
   "decke": {
@@ -365,6 +452,55 @@
    "fps": 1,
    "frames": [
     "deko_berge_tanne"
+   ]
+  },
+  "deko_blut_berg": {
+   "atlas": "blut_deko_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_blut_berg_0"
+   ]
+  },
+  "deko_blut_fleisch": {
+   "atlas": "blut_deko_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_blut_fleisch_0"
+   ]
+  },
+  "deko_blut_galgen": {
+   "atlas": "blut_deko_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_blut_galgen_0"
+   ]
+  },
+  "deko_blut_gerippe": {
+   "atlas": "blut_deko_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_blut_gerippe_0"
+   ]
+  },
+  "deko_blut_hackstock": {
+   "atlas": "blut_deko_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_blut_hackstock_0"
+   ]
+  },
+  "deko_blut_hand": {
+   "atlas": "blut_deko_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_blut_hand_0"
+   ]
+  },
+  "deko_blut_pfaehle": {
+   "atlas": "blut_deko_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_blut_pfaehle_0"
    ]
   },
   "deko_dorf_baum": {
@@ -598,6 +734,55 @@
     "deko_haus_hundebett"
    ]
   },
+  "deko_haus_morgen_ball": {
+   "atlas": "deko_haus_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_haus_morgen_ball"
+   ]
+  },
+  "deko_haus_morgen_buecher": {
+   "atlas": "deko_haus_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_haus_morgen_buecher"
+   ]
+  },
+  "deko_haus_morgen_hundebett": {
+   "atlas": "deko_haus_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_haus_morgen_hundebett"
+   ]
+  },
+  "deko_haus_morgen_schaffell": {
+   "atlas": "deko_haus_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_haus_morgen_schaffell"
+   ]
+  },
+  "deko_haus_morgen_spielkorb": {
+   "atlas": "deko_haus_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_haus_morgen_spielkorb"
+   ]
+  },
+  "deko_haus_morgen_stehlampe": {
+   "atlas": "deko_haus_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_haus_morgen_stehlampe"
+   ]
+  },
+  "deko_haus_morgen_yucca": {
+   "atlas": "deko_haus_morgen_0.json",
+   "fps": 1,
+   "frames": [
+    "deko_haus_morgen_yucca"
+   ]
+  },
   "deko_haus_schaffell": {
    "atlas": "deko_haus_0.json",
    "fps": 1,
@@ -762,6 +947,26 @@
     "geschirrspueler_aktiv_5"
    ]
   },
+  "geschirrspueler_aktiv_blut": {
+   "atlas": "blut_geraete_0.json",
+   "fps": 12,
+   "frames": [
+    "geschirrspueler_aktiv_blut_0",
+    "geschirrspueler_aktiv_blut_1",
+    "geschirrspueler_aktiv_blut_2",
+    "geschirrspueler_aktiv_blut_3"
+   ]
+  },
+  "geschirrspueler_blut": {
+   "atlas": "blut_geraete_0.json",
+   "fps": 8,
+   "frames": [
+    "geschirrspueler_blut_0",
+    "geschirrspueler_blut_1",
+    "geschirrspueler_blut_2",
+    "geschirrspueler_blut_3"
+   ]
+  },
   "geschirrspueler_ko": {
    "atlas": "objekte_0.json",
    "fps": 10,
@@ -772,6 +977,36 @@
     "geschirrspueler_ko_3",
     "geschirrspueler_ko_4",
     "geschirrspueler_ko_5"
+   ]
+  },
+  "geschirrspueler_ko_blut": {
+   "atlas": "blut_geraete_0.json",
+   "fps": 8,
+   "frames": [
+    "geschirrspueler_ko_blut_0",
+    "geschirrspueler_ko_blut_1",
+    "geschirrspueler_ko_blut_2"
+   ]
+  },
+  "hund_gaius_blut": {
+   "atlas": "blut_hunde_0.json",
+   "fps": 1,
+   "frames": [
+    "hund_gaius_blut_0"
+   ]
+  },
+  "hund_hera_blut": {
+   "atlas": "blut_hunde_0.json",
+   "fps": 1,
+   "frames": [
+    "hund_hera_blut_0"
+   ]
+  },
+  "hund_tschiggi_blut": {
+   "atlas": "blut_hunde_0.json",
+   "fps": 1,
+   "frames": [
+    "hund_tschiggi_blut_0"
    ]
   },
   "kissen": {
@@ -788,6 +1023,18 @@
     "kissen_7"
    ]
   },
+  "kissen_blut": {
+   "atlas": "blut_dinge_0.json",
+   "fps": 8,
+   "frames": [
+    "kissen_blut_0",
+    "kissen_blut_1",
+    "kissen_blut_2",
+    "kissen_blut_3",
+    "kissen_blut_4",
+    "kissen_blut_5"
+   ]
+  },
   "knochen": {
    "atlas": "objekte_0.json",
    "fps": 10,
@@ -802,6 +1049,18 @@
     "knochen_7"
    ]
   },
+  "knochen_blut": {
+   "atlas": "blut_dinge_0.json",
+   "fps": 8,
+   "frames": [
+    "knochen_blut_0",
+    "knochen_blut_1",
+    "knochen_blut_2",
+    "knochen_blut_3",
+    "knochen_blut_4",
+    "knochen_blut_5"
+   ]
+  },
   "leine": {
    "atlas": "heimweg_0.json",
    "fps": 1,
@@ -810,6 +1069,16 @@
     "heimweg_leine_1",
     "heimweg_leine_2",
     "heimweg_leine_3"
+   ]
+  },
+  "leine_blut": {
+   "atlas": "blut_dinge_0.json",
+   "fps": 1,
+   "frames": [
+    "leine_blut_0",
+    "leine_blut_1",
+    "leine_blut_2",
+    "leine_blut_3"
    ]
   },
   "plattform": {
@@ -855,6 +1124,15 @@
     "heimweg_schlitten_0"
    ]
   },
+  "schlitten_garten_morgen": {
+   "atlas": "heimweg_0.json",
+   "fps": 14,
+   "frames": [
+    "heimweg_schlitten_garten_morgen_0",
+    "heimweg_schlitten_garten_morgen_1",
+    "heimweg_schlitten_garten_morgen_2"
+   ]
+  },
   "schneeball": {
    "atlas": "schneeball_0.json",
    "fps": 10,
@@ -869,7 +1147,33 @@
     "schneeball_7"
    ]
   },
+  "schneeball_blut": {
+   "atlas": "blut_dinge_0.json",
+   "fps": 10,
+   "frames": [
+    "schneeball_blut_0",
+    "schneeball_blut_1",
+    "schneeball_blut_2",
+    "schneeball_blut_3",
+    "schneeball_blut_4",
+    "schneeball_blut_5"
+   ]
+  },
   "schneeball_garten_morgen": {
+   "atlas": "verfolger_0.json",
+   "fps": 10,
+   "frames": [
+    "verfolger_schneeball_0",
+    "verfolger_schneeball_1",
+    "verfolger_schneeball_2",
+    "verfolger_schneeball_3",
+    "verfolger_schneeball_4",
+    "verfolger_schneeball_5",
+    "verfolger_schneeball_6",
+    "verfolger_schneeball_7"
+   ]
+  },
+  "schneeball_haus_morgen": {
    "atlas": "verfolger_0.json",
    "fps": 10,
    "frames": [
@@ -895,7 +1199,28 @@
     "schneeball_ko_5"
    ]
   },
+  "schneeball_ko_blut": {
+   "atlas": "blut_dinge_0.json",
+   "fps": 8,
+   "frames": [
+    "schneeball_ko_blut_0",
+    "schneeball_ko_blut_1",
+    "schneeball_ko_blut_2"
+   ]
+  },
   "schneeball_ko_garten_morgen": {
+   "atlas": "verfolger_0.json",
+   "fps": 10,
+   "frames": [
+    "verfolger_schneeball_ko_0",
+    "verfolger_schneeball_ko_1",
+    "verfolger_schneeball_ko_2",
+    "verfolger_schneeball_ko_3",
+    "verfolger_schneeball_ko_4",
+    "verfolger_schneeball_ko_5"
+   ]
+  },
+  "schneeball_ko_haus_morgen": {
    "atlas": "verfolger_0.json",
    "fps": 10,
    "frames": [
@@ -947,6 +1272,18 @@
     "heimweg_schwarm_7"
    ]
   },
+  "schwarm_blut": {
+   "atlas": "blut_dinge_0.json",
+   "fps": 10,
+   "frames": [
+    "schwarm_blut_0",
+    "schwarm_blut_1",
+    "schwarm_blut_2",
+    "schwarm_blut_3",
+    "schwarm_blut_4",
+    "schwarm_blut_5"
+   ]
+  },
   "seerose": {
    "atlas": "heimweg_0.json",
    "fps": 1,
@@ -954,11 +1291,25 @@
     "heimweg_seerose_0"
    ]
   },
+  "seerose_blut": {
+   "atlas": "blut_dinge_0.json",
+   "fps": 1,
+   "frames": [
+    "seerose_blut_0"
+   ]
+  },
   "sofa": {
    "atlas": "objekte_0.json",
    "fps": 1,
    "frames": [
     "sofa_0"
+   ]
+  },
+  "sofa_blut": {
+   "atlas": "blut_dinge_0.json",
+   "fps": 1,
+   "frames": [
+    "sofa_blut_0"
    ]
   },
   "sofa_garten": {
@@ -987,6 +1338,55 @@
     "heimweg_sprenger_aktiv_5"
    ]
   },
+  "stueck_auge": {
+   "atlas": "blut_teile_0.json",
+   "fps": 1,
+   "frames": [
+    "stueck_auge_0"
+   ]
+  },
+  "stueck_bein": {
+   "atlas": "blut_teile_0.json",
+   "fps": 1,
+   "frames": [
+    "stueck_bein_0"
+   ]
+  },
+  "stueck_brocken": {
+   "atlas": "blut_teile_0.json",
+   "fps": 1,
+   "frames": [
+    "stueck_brocken_0"
+   ]
+  },
+  "stueck_darm": {
+   "atlas": "blut_teile_0.json",
+   "fps": 1,
+   "frames": [
+    "stueck_darm_0"
+   ]
+  },
+  "stueck_lache": {
+   "atlas": "blut_teile_0.json",
+   "fps": 1,
+   "frames": [
+    "stueck_lache_0"
+   ]
+  },
+  "stueck_ohr": {
+   "atlas": "blut_teile_0.json",
+   "fps": 1,
+   "frames": [
+    "stueck_ohr_0"
+   ]
+  },
+  "stueck_rippen": {
+   "atlas": "blut_teile_0.json",
+   "fps": 1,
+   "frames": [
+    "stueck_rippen_0"
+   ]
+  },
   "tumbler": {
    "atlas": "objekte_0.json",
    "fps": 10,
@@ -997,6 +1397,16 @@
     "tumbler_3",
     "tumbler_4",
     "tumbler_5"
+   ]
+  },
+  "tumbler_blut": {
+   "atlas": "blut_geraete_0.json",
+   "fps": 8,
+   "frames": [
+    "tumbler_blut_0",
+    "tumbler_blut_1",
+    "tumbler_blut_2",
+    "tumbler_blut_3"
    ]
   },
   "tumbler_ko": {
@@ -1011,6 +1421,15 @@
     "tumbler_ko_5"
    ]
   },
+  "tumbler_ko_blut": {
+   "atlas": "blut_geraete_0.json",
+   "fps": 8,
+   "frames": [
+    "tumbler_ko_blut_0",
+    "tumbler_ko_blut_1",
+    "tumbler_ko_blut_2"
+   ]
+  },
   "waschmaschine": {
    "atlas": "objekte_0.json",
    "fps": 10,
@@ -1023,6 +1442,16 @@
     "waschmaschine_5"
    ]
   },
+  "waschmaschine_blut": {
+   "atlas": "blut_geraete_0.json",
+   "fps": 8,
+   "frames": [
+    "waschmaschine_blut_0",
+    "waschmaschine_blut_1",
+    "waschmaschine_blut_2",
+    "waschmaschine_blut_3"
+   ]
+  },
   "waschmaschine_ko": {
    "atlas": "objekte_0.json",
    "fps": 10,
@@ -1033,6 +1462,15 @@
     "waschmaschine_ko_3",
     "waschmaschine_ko_4",
     "waschmaschine_ko_5"
+   ]
+  },
+  "waschmaschine_ko_blut": {
+   "atlas": "blut_geraete_0.json",
+   "fps": 8,
+   "frames": [
+    "waschmaschine_ko_blut_0",
+    "waschmaschine_ko_blut_1",
+    "waschmaschine_ko_blut_2"
    ]
   },
   "ziel": {
@@ -1059,6 +1497,16 @@
     "ziel_berge_5"
    ]
   },
+  "ziel_blut": {
+   "atlas": "blut_menschen_0.json",
+   "fps": 7,
+   "frames": [
+    "ziel_blut_0",
+    "ziel_blut_1",
+    "ziel_blut_2",
+    "ziel_blut_3"
+   ]
+  },
   "ziel_haus": {
    "atlas": "menschen_0.json",
    "fps": 8,
@@ -1069,6 +1517,13 @@
     "ziel_haus_3",
     "ziel_haus_4",
     "ziel_haus_5"
+   ]
+  },
+  "ziel_tot_blut": {
+   "atlas": "blut_menschen_0.json",
+   "fps": 7,
+   "frames": [
+    "ziel_tot_blut_0"
    ]
   },
   "ziel_umarmt": {
@@ -1105,6 +1560,16 @@
     "ziel_umarmt_berge_3",
     "ziel_umarmt_berge_4",
     "ziel_umarmt_berge_5"
+   ]
+  },
+  "ziel_umarmt_blut": {
+   "atlas": "blut_menschen_0.json",
+   "fps": 7,
+   "frames": [
+    "ziel_umarmt_blut_0",
+    "ziel_umarmt_blut_1",
+    "ziel_umarmt_blut_2",
+    "ziel_umarmt_blut_3"
    ]
   },
   "ziel_umarmt_haus": {
@@ -1321,6 +1786,39 @@
     "wasser": "boden/wasser.webp"
    }
   },
+  "dorf_blut": {
+   "abgrund": "boden/dorf_blut_abgrund.webp",
+   "deko": [
+    "deko_blut_berg",
+    "deko_blut_galgen",
+    "deko_blut_pfaehle",
+    "deko_blut_hand",
+    "deko_blut_gerippe",
+    "deko_blut_hackstock",
+    "deko_blut_fleisch"
+   ],
+   "layers": [
+    "welten/dorf_blut_0.webp",
+    "welten/dorf_blut_1.webp",
+    "welten/dorf_blut_2.webp"
+   ],
+   "mitte": [
+    "welten/dorf_blut_mitte_0.webp",
+    "welten/dorf_blut_mitte_1.webp"
+   ],
+   "senke": "boden/dorf_blut_senke.webp",
+   "tiles": {
+    "boden": "boden/dorf_blut.webp",
+    "boden_oben": "boden/dorf_blut_oben.webp",
+    "einweg": "boden/dorf_blut_einweg.webp",
+    "eis": "boden/dorf_blut_eis.webp",
+    "rand_links": "boden/dorf_blut_rand_links.webp",
+    "rand_links_tief": "boden/dorf_blut_rand_links_tief.webp",
+    "rand_rechts": "boden/dorf_blut_rand_rechts.webp",
+    "rand_rechts_tief": "boden/dorf_blut_rand_rechts_tief.webp",
+    "wasser": "boden/dorf_blut_wasser.webp"
+   }
+  },
   "dorf_nacht": {
    "abgrund": "boden/dorf_nacht_abgrund.webp",
    "deko": [
@@ -1455,6 +1953,72 @@
     "wasser": "boden/wasser.webp"
    }
   },
+  "haus_blut": {
+   "abgrund": "boden/haus_blut_abgrund.webp",
+   "deko": [
+    "deko_blut_berg",
+    "deko_blut_galgen",
+    "deko_blut_pfaehle",
+    "deko_blut_hand",
+    "deko_blut_gerippe",
+    "deko_blut_hackstock",
+    "deko_blut_fleisch"
+   ],
+   "layers": [
+    "welten/haus_blut_0.webp",
+    "welten/haus_blut_1.webp",
+    "welten/haus_blut_2.webp"
+   ],
+   "mitte": [
+    "welten/haus_blut_mitte_0.webp",
+    "welten/haus_blut_mitte_1.webp"
+   ],
+   "senke": "boden/haus_blut_senke.webp",
+   "tiles": {
+    "boden": "boden/haus_blut.webp",
+    "boden_oben": "boden/haus_blut_oben.webp",
+    "einweg": "boden/haus_blut_einweg.webp",
+    "eis": "boden/haus_blut_eis.webp",
+    "rand_links": "boden/haus_blut_rand_links.webp",
+    "rand_links_tief": "boden/haus_blut_rand_links_tief.webp",
+    "rand_rechts": "boden/haus_blut_rand_rechts.webp",
+    "rand_rechts_tief": "boden/haus_blut_rand_rechts_tief.webp",
+    "wasser": "boden/haus_blut_wasser.webp"
+   }
+  },
+  "haus_morgen": {
+   "abgrund": "boden/haus_morgen_abgrund.webp",
+   "deko": [
+    "deko_haus_morgen_yucca",
+    "deko_haus_morgen_stehlampe",
+    "deko_haus_morgen_spielkorb",
+    "deko_haus_morgen_schaffell",
+    "deko_haus_morgen_buecher",
+    "deko_haus_morgen_hundebett",
+    "deko_haus_morgen_ball"
+   ],
+   "layers": [
+    "welten/haus_morgen_0.webp",
+    "welten/haus_morgen_1.webp",
+    "welten/haus_morgen_2.webp"
+   ],
+   "mitte": [
+    "welten/haus_morgen_mitte_0.webp",
+    "welten/haus_morgen_mitte_1.webp"
+   ],
+   "senke": "boden/haus_morgen_senke.webp",
+   "tiles": {
+    "boden": "boden/haus_morgen.webp",
+    "boden_oben": "boden/haus_morgen_oben.webp",
+    "einweg": "boden/haus_morgen_einweg.webp",
+    "eis": "boden/haus_morgen_eis.webp",
+    "rand_links": "boden/haus_morgen_rand_links.webp",
+    "rand_links_tief": "boden/haus_morgen_rand_links_tief.webp",
+    "rand_rechts": "boden/haus_morgen_rand_rechts.webp",
+    "rand_rechts_tief": "boden/haus_morgen_rand_rechts_tief.webp",
+    "wasser": "boden/haus_morgen_wasser.webp"
+   }
+  },
   "wald": {
    "abgrund": "boden/wald_abgrund.webp",
    "deko": [
@@ -1487,6 +2051,39 @@
     "rand_rechts": "boden/wald_rand_rechts.webp",
     "rand_rechts_tief": "boden/wald_rand_rechts_tief.webp",
     "wasser": "boden/wasser.webp"
+   }
+  },
+  "wald_blut": {
+   "abgrund": "boden/wald_blut_abgrund.webp",
+   "deko": [
+    "deko_blut_berg",
+    "deko_blut_galgen",
+    "deko_blut_pfaehle",
+    "deko_blut_hand",
+    "deko_blut_gerippe",
+    "deko_blut_hackstock",
+    "deko_blut_fleisch"
+   ],
+   "layers": [
+    "welten/wald_blut_0.webp",
+    "welten/wald_blut_1.webp",
+    "welten/wald_blut_2.webp"
+   ],
+   "mitte": [
+    "welten/wald_blut_mitte_0.webp",
+    "welten/wald_blut_mitte_1.webp"
+   ],
+   "senke": "boden/wald_blut_senke.webp",
+   "tiles": {
+    "boden": "boden/wald_blut.webp",
+    "boden_oben": "boden/wald_blut_oben.webp",
+    "einweg": "boden/wald_blut_einweg.webp",
+    "eis": "boden/wald_blut_eis.webp",
+    "rand_links": "boden/wald_blut_rand_links.webp",
+    "rand_links_tief": "boden/wald_blut_rand_links_tief.webp",
+    "rand_rechts": "boden/wald_blut_rand_rechts.webp",
+    "rand_rechts_tief": "boden/wald_blut_rand_rechts_tief.webp",
+    "wasser": "boden/wald_blut_wasser.webp"
    }
   },
   "wald_nacht": {
