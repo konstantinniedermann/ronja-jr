@@ -186,11 +186,11 @@ describe('storage', () => {
           {
             nick: 'Mia',
             wertung: 2,
-            kissen: { 1: [2, 2, 'x', 7, 0], 2: 'alle', 3: [9], 11: [1] },
-            kapitel: [3, 1, 0, 1, 'zwei', 11],
+            kissen: { 1: [2, 2, 'x', 7, 0], 2: 'alle', 3: [9], 15: [1] },
+            kapitel: [3, 1, 0, 1, 'zwei', 15],
             bestAlt: { 1: gut, 2: 'viel' },
             unlocked: 17,
-            stars: { 1: [true, 'ja', false], 2: true, 11: [true, true, true] },
+            stars: { 1: [true, 'ja', false], 2: true, 15: [true, true, true] },
             best: { 0: gut, 1: gut, 2: { score: 'viel', at: 1 }, 3: null, 4: { score: -1, at: 1 } },
           },
           { nick: 42, unlocked: 2, stars: null, best: [], kissen: 3, kapitel: {}, bestAlt: 1, wertung: 2 },
@@ -227,7 +227,8 @@ describe('storage', () => {
       [5, { 4: fertig, 5: fertig }, 6],
       [5, { 4: fertig }, 5],
       [8, { 5: fertig, 7: fertig }, 8],
-      [10, { 10: fertig }, 10],
+      [10, { 10: fertig }, 11],
+      [11, { 11: fertig, 12: fertig }, 11],
     ] as const) {
       speicherAttrappe(stand(unlocked, stars))
       expect((await ladeStorage()).get().profile[0]!.unlocked).toBe(erwartet)
@@ -263,6 +264,46 @@ describe('storage', () => {
     expect(storage.get().profile).toEqual([mia, tom])
     storage.update({ musik: false })
     expect((await ladeStorage()).get().profile).toEqual([mia, tom])
+  })
+
+  it('ein offener Tab mit nur zehn Levels nimmt niemandem Level 11 und den Albtraum weg', async () => {
+    const attrappe = speicherAttrappe()
+    const voll = [true, true, true] as [boolean, boolean, boolean]
+    const mia = neu({
+      nick: 'Mia',
+      unlocked: 11,
+      stars: { 10: voll, 11: voll, 12: [true, false, false] },
+      best: { 10: { score: 50, at: 1 }, 11: { score: 60, at: 2 }, 12: { score: 70, at: 3 } },
+      kissen: { 10: [0, 1, 2], 11: [0, 1, 2], 12: [1] },
+      kapitel: [10, 11, 12],
+      ab18: true,
+    })
+    ;(await ladeStorage()).update({ profile: [mia] })
+    // Jene Fassung schreibt auch ihre eigene Zweitschrift, ebenfalls nur bis Level 10.
+    const nur10 = (w: object) => Object.fromEntries(Object.entries(w).filter(([id]) => Number(id) <= 10))
+    const kurz = {
+      stars: nur10(mia.stars),
+      best: nur10(mia.best),
+      kissen: nur10(mia.kissen),
+      kapitel: [10],
+    }
+    const s = JSON.parse(attrappe.daten.get('ronja')!) as Record<string, unknown>
+    s.profile = [{ nick: 'Mia', wertung: 2, unlocked: 0, ...kurz }]
+    attrappe.daten.set('ronja', JSON.stringify(s))
+    attrappe.daten.set('ronja-heimweg', JSON.stringify({ mia: kurz }))
+    const { ab18, ...rest } = mia
+    expect(ab18).toBe(true)
+    // Nur die Bestätigung ist weg: Dann fragt das Spiel nochmals.
+    expect((await ladeStorage()).get().profile).toEqual([rest])
+  })
+
+  it('liest die Zweitschrift der Fassung mit zehn Levels', async () => {
+    const attrappe = speicherAttrappe(
+      JSON.stringify({ version: 1, aktiv: 0, profile: [{ nick: 'Mia', wertung: 2, unlocked: 0 }] }),
+    )
+    attrappe.daten.set('ronja-heimweg', JSON.stringify({ mia: { stars: { 7: [true, true, false] } } }))
+    const [p] = (await ladeStorage()).get().profile
+    expect([p!.unlocked, p!.stars]).toEqual([8, { 7: [true, true, false] }])
   })
 
   it('lässt aktiv auf demselben Profil, wenn davor Unsinn wegfällt', async () => {

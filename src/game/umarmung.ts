@@ -25,6 +25,12 @@ export function umarmung(s: SimState, anteil = 1): Umarmung | null {
   return { phase: 'arme', weg: (ticks - IN_DIE_ARME) / 60 }
 }
 
+/** Am Ziel des Albtraums reisst es den Menschen nach so vielen Sekunden in den Armen. */
+const RISS = 0.35
+/** Ist der Mensch im Albtraum schon zerrissen? `u` ist null, wenn dort niemand mehr schmust. */
+export const zerrissen = (u: Umarmung | null, amZiel: boolean): boolean =>
+  !u || u.phase === 'los' || (amZiel && u.phase === 'arme' && u.weg > RISS)
+
 /** Genau in diesem Tick kommt Ronja an: ab jetzt Herzen. */
 export const kontakt = (s: SimState): boolean =>
   s.status === 'schmust' && HUG_TICKS - s.hugTicks === IN_DIE_ARME + 1

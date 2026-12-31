@@ -37,6 +37,16 @@ const VERSUCHE_KISSEN: readonly Versuch[] = [
   { breite: 480, knochen: 0, mit: ['segeln'] },
   { breite: 480, knochen: 0, mit: ['segeln', 'wandsprung'] },
 ]
+/**
+ * Im Albtraum segelt jeder Irrweg lange weiter, bevor er abstürzt, und drängt den richtigen, langsameren Weg
+ * über eine Leine aus dem Strahl. Darum bekommt dort jede Stelle nur einen Teil davon.
+ */
+const VERSUCHE_HART: readonly Versuch[] = [
+  { breite: 900, knochen: 0, jeStelle: 40 },
+  { breite: 900, knochen: 0, jeStelle: 40, mit: ['segeln'] },
+  { breite: 900, knochen: 0, jeStelle: 40, mit: ['wandsprung'] },
+  { breite: 900, knochen: 0, jeStelle: 40, mit: ['segeln', 'wandsprung'] },
+]
 /** So weit hinter dem Kissen gilt es als verpasst. */
 const VERPASST = 60
 
@@ -58,6 +68,8 @@ interface Versuch {
   breite: number
   /** So viele px Vorsprung ist ein Knochen wert. */
   knochen: number
+  /** So viele Wege dürfen gleichzeitig in derselben Kachel sein. */
+  jeStelle?: number
   /** Fähigkeiten, die der Weg benutzen darf. */
   mit?: readonly Faehigkeit[]
 }
@@ -93,6 +105,20 @@ export function amCheckpoint(level: LevelDef, id: number): SimState {
   )
   const s = continueRun({ ...frisch, entities, checkpointId: id }, level)
   return { ...s, helped: false, noHit: true, player: { ...s.player, invulnerable: 0 } }
+}
+
+/**
+ * Die Strecke bis zum nächsten Menschen als eigenes Level: Er ist das Ziel, dahinter kommt nichts mehr.
+ * nr 0 beginnt am Start, sonst beim so vielten Checkpoint (siehe BotZiel.fromCheckpoint).
+ */
+export function strecke(level: LevelDef, nr: number): { level: LevelDef; fromCheckpoint?: number } {
+  const menschen = level.entities.filter((e) => e.kind === 'checkpoint' || e.kind === 'ziel')
+  const ende = menschen[nr]!
+  const entities = level.entities
+    .filter((e) => e.x <= ende.x || e === ende)
+    .map((e) => (e === ende ? { ...e, kind: 'ziel' as const } : e))
+  const ab = menschen[nr - 1]?.id
+  return { level: { ...level, entities }, ...(ab !== undefined && { fromCheckpoint: ab }) }
 }
 
 function anfang(level: LevelDef, goal: BotZiel): SimState {
@@ -151,7 +177,11 @@ export function laufzeit(level: LevelDef, a: SimState, b: SimState): number {
   return von === a ? ticks : -ticks
 }
 
-function suche(level: LevelDef, goal: BotZiel, { breite, knochen, mit = [] }: Versuch): BotLoesung | null {
+function suche(
+  level: LevelDef,
+  goal: BotZiel,
+  { breite, knochen, jeStelle, mit = [] }: Versuch,
+): BotLoesung | null {
   const { slack, noHit, pillowId } = goal
   const segeln = mit.includes('segeln')
   const klettern = mit.includes('wandsprung')
@@ -350,6 +380,16 @@ function suche(level: LevelDef, goal: BotZiel, { breite, knochen, mit = [] }: Ve
       }
       return { band: teile.reverse().flat(), tipps: tipps.reverse() }
     }
+    if (jeStelle !== undefined) {
+      const voll = new Map<number, number>()
+      strahl = strahl.filter((k) => {
+        const { x, y } = k.laeufe[0]!.player
+        const ort = Math.floor(x / TILE) * 64 + Math.floor(y / TILE) + 16
+        const n = (voll.get(ort) ?? 0) + 1
+        voll.set(ort, n)
+        return n <= jeStelle
+      })
+    }
     strahl.length = Math.min(strahl.length, breite)
     for (const k of strahl) if (k.klettert) gesehen.add(schluessel(k))
   }
@@ -358,7 +398,8 @@ function suche(level: LevelDef, goal: BotZiel, { breite, knochen, mit = [] }: Ve
 
 /** Wie `solve`, dazu jeder Tipp mit seinem Versatz. */
 export function loese(level: LevelDef, goal: BotZiel): BotLoesung | null {
-  for (const versuch of goal.pillowId === undefined ? VERSUCHE : VERSUCHE_KISSEN) {
+  const versuche = goal.pillowId === undefined ? VERSUCHE : VERSUCHE_KISSEN
+  for (const versuch of level.hart ? VERSUCHE_HART : versuche) {
     if (versuch.mit?.some((f) => !level.kann.includes(f))) continue
     const loesung = suche(level, goal, versuch)
     if (loesung) return loesung

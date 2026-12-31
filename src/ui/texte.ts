@@ -25,6 +25,7 @@ export const HINWEISE: Record<string, string> = {
   wandsprung: 'An der Wand tippen: Ronja stösst sich ab!',
   schneeball: 'Ein Schneeball! Nicht stehen bleiben!',
   schlitten: 'Auf den Schlitten! Er rammt alles weg.',
+  rasenmaeher: 'Auf den Rasenmäher! Er mäht alles um.',
   leine: 'Spring auf die Wäscheleine, sie federt!',
   leineHoch: 'Tippe, wenn die Leine tief hängt: Hui!',
   seerose: 'Seerosen sinken: Spring rasch weiter!',
@@ -74,6 +75,10 @@ export const MENUE = {
     bach_gewitter: { name: 'Gewitterbach', kurz: 'Gewitter', im: 'am Bach im Gewitter' },
     wald_nacht: { name: 'Nachtwald', im: 'im Nachtwald' },
     garten_morgen: { name: 'Morgengarten', kurz: 'Morgen', im: 'im Garten am Morgen' },
+    haus_morgen: { name: 'Daheim', im: 'daheim' },
+    wald_blut: { name: 'Blutwald', im: 'im Blutwald' },
+    dorf_blut: { name: 'Schlachtdorf', kurz: 'Schlachtdorf', im: 'im Schlachtdorf' },
+    haus_blut: { name: 'Höllenhaus', kurz: 'Höllenhaus', im: 'im Höllenhaus' },
   } as Record<WorldId, { name: string; im: string; kurz?: string }>,
 
   /** Drei Bilder am Anfang, eines am Schluss. */
@@ -95,15 +100,29 @@ export const MENUE = {
     8: 'Es blitzt! Yuki hüpft voraus: «Schnell, die Seerosen sinken!»',
     9: 'Stockdunkel! Gaius flüstert: «Die Glühwürmchen zeigen dir den Weg.»',
     10: 'Die Sonne geht auf! Hera ruft: «Durch den Rasensprenger, gleich bist du daheim!»',
-  },
-  /** Nach Level 10 */
+    11: 'Endlich zu Hause! Ava ruft: «Noch einmal quer durch die Stube, dann aufs Sofa!»',
+    12: 'Ronja schläft ein. Im Traum ist der Wald voller Blut. Gaius liegt da, mit offenem Bauch.',
+    13: 'Die Geräte haben das Dorf geschlachtet. An den Leinen hängt, was von Tschiggi übrig ist.',
+    14: 'Das eigene Haus ist ein Schlachthaus. Hera lebt nicht mehr. Jetzt wollen sie Ronja.',
+  } as Record<number, string>,
+  /** Nach Level 11 */
   heimwegSchluss: 'Den Geräten war bloss kalt! Die Decke reicht für alle, schlaf gut, Ronja.',
+  albtraumSchluss:
+    'Ronja schreckt hoch. Alle leben, alles war nur ein Traum. Aber woher kommt das Blut an ihrer Pfote?',
   bildNr: (n: number, von: number) => `Bild ${n} von ${von}`,
 
   wohin: 'Wohin gehts?',
   heimweg: 'Heimweg',
   hinweg: 'Hinweg',
-  daheim: 'Daheim',
+  /** Erst ab 30 Sternen */
+  albtraum: 'Albtraum',
+  albtraumWohin: 'Wach auf, Ronja!',
+  albtraumErwacht: 'Etwas ist erwacht. Schau auf die Karte.',
+  ab18: 'Ab 18 Jahren',
+  ab18Text:
+    'Ein Albtraum voller Blut: Hunde und Menschen werden zerfetzt, auch Ronja. Und er ist kaum zu schaffen. Nichts für Kinder!',
+  ab18Ja: 'Ich bin 18, weiter',
+  ab18Nein: 'Lieber nicht',
   level: (nr: number, ort: string) => (nr === 0 ? `Tutorial, ${ort}` : `Level ${nr}, ${ort}`),
   sterneVon3: (n: number) => `${n} von 3 Sternen`,
   gesperrt: 'noch gesperrt',
@@ -124,11 +143,17 @@ export const MENUE = {
     'Alles Gesammelte bleibt! Nur die Extrapunkte für Herzen und «Fehlerfrei» gibt es diesmal nicht.',
   nochmal: 'Nochmal!',
 
+  zerfetzt: 'Zerfetzt!',
+  zerfetztText: 'Im Albtraum gibt es keine neuen Herzen. Alles beginnt von vorn.',
+  vonVorn: 'Von vorn',
+
   geschafft: 'Geschafft!',
+  ueberlebt: 'Überlebt!',
   perfekt: 'Perfekt!',
   finale: 'Decke gerettet!',
   finaleHeimweg: 'Endlich daheim!',
   gastFreut: (name: string) => `${name} wedelt dir zu`,
+  gastTot: (name: string) => `${name} hat es nicht überlebt`,
   stern: { ziel: 'Am Ziel', fehlerfrei: 'Fehlerfrei', kissen: 'Alle Kissen' },
   kissenGefunden: (n: number) => `${n} von 3 Kissen gefunden`,
   punkte: 'Punkte',

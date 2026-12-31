@@ -114,6 +114,7 @@ export function parseLevel(meta: LevelMeta, chunks: string[][]): LevelDef {
     entities: gefunden.sort((a, b) => a.x - b.x || a.y - b.y).map((e, id) => ({ id, ...e })),
     hints,
     kann: vorgabe.kann,
+    ...(vorgabe.hart && { hart: true }),
     ...(lehrer && { lehrer }),
   }
 }

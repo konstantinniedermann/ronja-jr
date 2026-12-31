@@ -1,14 +1,21 @@
 // Verträge zwischen Simulation, Levels, Darstellung, Menüs und Grafik.
 // Koordinaten: px, y nach unten, Zeile 0 oben. Alle Positionen (auch Ronja) meinen die Mitte der Unterkante.
 
-export type LevelId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
-export const LETZTES_LEVEL: LevelId = 10
+export type LevelId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14
+/** Hier endet die Geschichte: Ronja ist daheim. */
+export const LETZTES_LEVEL: LevelId = 11
 /** Hier bekommt Ronja die Decke zurück; danach beginnt der Heimweg. */
 export const DECKEN_LEVEL: LevelId = 5
+/** Der Albtraum, siehe docs/spec.md §15: erscheint erst mit genug Sternen aus den Levels davor. */
+export const ALBTRAUM: readonly LevelId[] = [12, 13, 14]
+export const ALBTRAUM_STERNE = 30
+export const istAlbtraum = (id: LevelId): boolean => id > LETZTES_LEVEL
 export type OrtId = 'haus' | 'garten' | 'wald' | 'bach' | 'dorf' | 'berge'
 /** Der Heimweg führt durch dieselben Orte zu einer anderen Tageszeit, siehe docs/spec.md §14. */
-export type HeimwegId = 'berge_abend' | 'dorf_nacht' | 'bach_gewitter' | 'wald_nacht' | 'garten_morgen'
-export type WorldId = OrtId | HeimwegId
+export type HeimwegId =
+  'berge_abend' | 'dorf_nacht' | 'bach_gewitter' | 'wald_nacht' | 'garten_morgen' | 'haus_morgen'
+export type AlbtraumId = 'wald_blut' | 'dorf_blut' | 'haus_blut'
+export type WorldId = OrtId | HeimwegId | AlbtraumId
 /** Der Ort ohne Tageszeit */
 export const ortVon = (welt: WorldId): OrtId => welt.split('_')[0] as OrtId
 export type EnemyKind = 'waschmaschine' | 'tumbler' | 'geschirrspueler' | 'backofen'
@@ -54,6 +61,8 @@ export interface LevelDef {
   entities: EntityDef[]
   hints: Hint[]
   kann: readonly Faehigkeit[]
+  /** Keine Rettungsblase, und ohne Herzen beginnt das Level von vorn. */
+  hart?: boolean
   /** Familienhund neben der Stelle, an der er etwas vormacht: Sprite `hund_<name>`. Reine Dekoration. */
   lehrer?: { name: string; x: number; y: number }
 }
@@ -197,6 +206,10 @@ export const GAST: Record<LevelId, string> = {
   8: 'yuki',
   9: 'gaius',
   10: 'hera',
+  11: 'ava',
+  12: 'gaius',
+  13: 'tschiggi',
+  14: 'hera',
 }
 
 // --- Grafik: public/assets/manifest.json -------------------------------------------------------

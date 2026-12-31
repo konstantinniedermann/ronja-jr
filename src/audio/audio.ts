@@ -61,9 +61,11 @@ function ausgang(ctx: AudioContext): AudioNode {
 }
 
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
-/** Tonstufe der Dur-Tonleiter als Frequenz, auch über die Oktave hinaus. */
+const DUR = [0, 2, 4, 5, 7, 9, 11]
+const MOLL = [0, 2, 3, 5, 7, 8, 10]
+/** Tonstufe der Tonleiter als Frequenz, auch über die Oktave hinaus. */
 const stufe = (lied: Lied, n: number, oktave = 0) =>
-  hz(lied.grundton + [0, 2, 4, 5, 7, 9, 11][((n % 7) + 7) % 7] + 12 * (Math.floor(n / 7) + oktave))
+  hz(lied.grundton + (lied.moll ? MOLL : DUR)[((n % 7) + 7) % 7] + 12 * (Math.floor(n / 7) + oktave))
 
 /** Alle Töne eines Achtels: Melodie, Bass, Begleitung, Schlagwerk (höchstens 5 zugleich). */
 function achtel(lied: Lied, schritt: number, t: number): Ton[] {
@@ -233,7 +235,7 @@ export function erzeugeAudio(neuerKontext: () => AudioContext = webAudio): Audio
       if (e === 'knochen') {
         knochen = { t, stufe: t - knochen.t < SERIE ? Math.min(knochen.stufe + 1, 12) : 0 }
       }
-      for (const ton of klang(e, t, knochen.stufe)) stimmen.spiele(ton, ausgang, false)
+      for (const ton of klang(e, t, knochen.stufe, wunsch)) stimmen.spiele(ton, ausgang, false)
     },
 
     music(w) {

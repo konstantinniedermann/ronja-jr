@@ -1,6 +1,13 @@
 import { audio } from '../../audio/audio'
 import { punkteTeile, stars, type PunkteArt } from '../../shared/score'
-import { DECKEN_LEVEL, GAST, LETZTES_LEVEL, type LevelDef, type RunResult } from '../../shared/types'
+import {
+  DECKEN_LEVEL,
+  GAST,
+  istAlbtraum,
+  LETZTES_LEVEL,
+  type LevelDef,
+  type RunResult,
+} from '../../shared/types'
 import { ortBild, ronja, sprite, wenigBewegung } from '../bilder'
 import { h, knopf, spaeter, zahl } from '../dom'
 import { symbol, type SymbolName } from '../symbole'
@@ -45,14 +52,18 @@ export function resultat(o: {
   const alle = erreicht.fehlerfrei && erreicht.kissen
   const { im } = MENUE.orte[level.world]
   const gast = GAST[lauf.level]
+  const dunkel = istAlbtraum(lauf.level)
+  const name = gast[0]!.toUpperCase() + gast.slice(1)
   const titel =
     lauf.level === DECKEN_LEVEL
       ? MENUE.finale
       : lauf.level === LETZTES_LEVEL
         ? MENUE.finaleHeimweg
-        : alle
-          ? MENUE.perfekt
-          : MENUE.geschafft
+        : dunkel
+          ? MENUE.ueberlebt
+          : alle
+            ? MENUE.perfekt
+            : MENUE.geschafft
 
   const sterne = (['ziel', 'fehlerfrei', 'kissen'] as const).map((art) => {
     const an = erreicht[art]
@@ -93,9 +104,9 @@ export function resultat(o: {
       'div',
       { class: 'resultat-figur' },
       h('div', { class: 'medaillon' }, ortBild(level.world)),
-      sprite(`hund_${gast}`, 'gast'),
-      ronja('schmusen'),
-      h('p', { class: 'band' }, MENUE.gastFreut(gast[0]!.toUpperCase() + gast.slice(1))),
+      sprite(`hund_${gast}${dunkel ? '_blut' : ''}`, 'gast'),
+      ronja(dunkel ? 'sitz' : 'schmusen'),
+      h('p', { class: 'band' }, dunkel ? MENUE.gastTot(name) : MENUE.gastFreut(name)),
     ),
     h(
       'div',

@@ -1,13 +1,21 @@
 // Bestenliste auf dem Gerät: Resultate eintragen, Rangliste und Spitznamen. Ohne DOM und Speicher.
 import { alleKissen, computeScore, stars } from '../shared/score'
-import { LETZTES_LEVEL, type LevelDef, type LevelId, type RunResult } from '../shared/types'
+import {
+  ALBTRAUM,
+  ALBTRAUM_STERNE,
+  istAlbtraum,
+  LETZTES_LEVEL,
+  type LevelDef,
+  type LevelId,
+  type RunResult,
+} from '../shared/types'
 import type { Profil, Save } from './storage'
 
 export const NICK_MIN = 2
 export const NICK_MAX = 12
 const PLAETZE = 10
 /** Das Tutorial (0) zählt nicht. */
-export const GEWERTET: readonly LevelId[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+export const GEWERTET: readonly LevelId[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 const ERLAUBT = /^[\p{L}\p{M}\p{N} ._'’-]+$/u
 
 export function neuesProfil(nick = ''): Profil {
@@ -57,13 +65,15 @@ export function eintragen(
 ): { profil: Profil; score: number; neuerBestwert: boolean } {
   const score = computeScore(r, level)
   const alt = p.best[r.level]
-  const neuerBestwert = GEWERTET.includes(r.level) && (!alt || score > alt.score)
+  const neuerBestwert = r.level > 0 && (!alt || score > alt.score)
   const bisher = p.stars[r.level]
   const kissen = alleKissen(r, p.kissen[r.level])
   const jetzt = stars(r, kissen)
   const profil: Profil = {
     ...p,
-    unlocked: Math.max(p.unlocked, Math.min(LETZTES_LEVEL, r.level + 1)) as LevelId,
+    unlocked: istAlbtraum(r.level)
+      ? p.unlocked
+      : (Math.max(p.unlocked, Math.min(LETZTES_LEVEL, r.level + 1)) as LevelId),
     stars: {
       ...p.stars,
       [r.level]: [
@@ -83,7 +93,7 @@ export function rangliste(
   s: Save,
   ansicht: LevelId | 'gesamt',
 ): { rang: number; nick: string; score: number; aktiv: boolean }[] {
-  const levels = ansicht === 'gesamt' ? GEWERTET : GEWERTET.filter((id) => id === ansicht)
+  const levels = ansicht === 'gesamt' ? GEWERTET : ansicht === 0 ? [] : [ansicht]
   return s.profile
     .flatMap((p, i) => {
       const werte = levels.flatMap((id) => p.best[id] ?? [])
@@ -109,4 +119,13 @@ export function bilanz(p: Profil): { sterne: { hat: number; von: number }; punkt
     },
     punkte: GEWERTET.reduce<number>((summe, id) => summe + (p.best[id]?.score ?? 0), 0),
   }
+}
+
+/** Der Albtraum erscheint erst mit genug Sternen. Sterne gehen nie verloren, er bleibt also offen. */
+export const albtraumOffen = (p: Profil): boolean => bilanz(p).sterne.hat >= ALBTRAUM_STERNE
+
+/** Darf dieses Profil das Level spielen? */
+export function istOffen(p: Profil, id: LevelId): boolean {
+  if (!istAlbtraum(id)) return id <= p.unlocked
+  return albtraumOffen(p) && (id === ALBTRAUM[0] || !!p.stars[(id - 1) as LevelId])
 }

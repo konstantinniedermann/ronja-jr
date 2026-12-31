@@ -1,9 +1,13 @@
 // Geräusche je Ereignis. Alles über 150 Hz, damit Handylautsprecher es wiedergeben.
-import type { SimEvent } from '../shared/types'
+import type { SimEvent, WorldId } from '../shared/types'
+import { HUG_TICKS, HZ } from '../sim/constants'
 import type { Ton } from './stimmen'
 
-/** `stufe`: wie viele Knochen kurz hintereinander kamen. */
-export function klang(art: SimEvent['type'], t: number, stufe: number): Ton[] {
+/** Der Mensch wird im Albtraum zerrissen, wenn er Ronja loslässt. */
+const RISS = (HUG_TICKS - 9) / HZ
+
+/** `stufe`: wie viele Knochen kurz hintereinander kamen. `welt`: wo Ronja gerade ist. */
+export function klang(art: SimEvent['type'], t: number, stufe: number, welt: WorldId | null = null): Ton[] {
   // kleine Abweichung, damit Wiederholtes nicht gleich klingt
   const v = 0.97 + Math.random() * 0.06
   const ton = (
@@ -20,6 +24,40 @@ export function klang(art: SimEvent['type'], t: number, stufe: number): Ton[] {
     pegel,
     filter: { art, f },
   })
+
+  /** Nasses Reissen und Platschen */
+  const matsch = (ab: number, pegel: number): Ton[] => [
+    rauschen(ab, 0.16, 'lowpass', 1100, pegel),
+    rauschen(ab + 0.06, 0.24, 'bandpass', 520, pegel * 0.8),
+    ton(ab, 0.26, 'sawtooth', 240 * v, pegel * 0.5, { gleit: [160 * v] }),
+  ]
+  const schrei = (ab: number, dauer: number, f: number): Ton =>
+    ton(ab, dauer, 'sawtooth', f * v, 0.26, {
+      gleit: [1.3, 1.15, 1.35, 0.9, 0.5].map((k) => f * v * k),
+      halten: true,
+      filter: { art: 'bandpass', f: 1500 },
+    })
+  if (welt?.endsWith('_blut'))
+    switch (art) {
+      case 'ko':
+        return matsch(0, 0.55)
+      case 'treffer':
+        return [...matsch(0, 0.45), schrei(0.03, 0.4, 620)]
+      case 'sturz':
+        return [schrei(0, 0.55, 700), ...matsch(0.5, 0.5)]
+      case 'leer':
+        return [...matsch(0, 0.6), schrei(0.05, 0.8, 560), ...matsch(0.45, 0.4)]
+      case 'checkpoint':
+        return [ton(0, 0.5, 'triangle', 330, 0.3), schrei(RISS - 0.12, 0.4, 480), ...matsch(RISS, 0.6)]
+      case 'ziel':
+        return [ton(0, 0.5, 'triangle', 330, 0.3), schrei(0.45, 0.5, 430), ...matsch(0.57, 0.6)]
+    }
+  // Im Garten ist der Schlitten ein Rasenmäher: Der Motor knattert los.
+  if (art === 'schlitten' && welt?.startsWith('garten'))
+    return [
+      ...Array.from({ length: 9 }, (_, i) => ton(i * 0.07, 0.06, 'sawtooth', 165 + i * 9, 0.34)),
+      rauschen(0, 0.7, 'bandpass', 700, 0.2),
+    ]
 
   switch (art) {
     case 'sprung':

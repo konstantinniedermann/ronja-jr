@@ -1,5 +1,6 @@
 import { h, knopf } from '../dom'
 import { NICK_MAX } from '../bestenliste'
+import { istAlbtraum, type LevelId } from '../../shared/types'
 import type { Save } from '../storage'
 import { symbol } from '../symbole'
 import { MENUE } from '../texte'
@@ -25,7 +26,10 @@ export function spielerwahl(o: {
   schliessen(): void
 }): HTMLElement {
   const karten = o.stand.profile.map((p, nr) => {
-    const sterne = Object.values(p.stars).flat().filter(Boolean).length
+    const sterne = Object.entries(p.stars)
+      .filter(([id]) => !istAlbtraum(Number(id) as LevelId))
+      .flatMap(([, s]) => s)
+      .filter(Boolean).length
     const karte = h(
       'button',
       { type: 'button', class: 'spieler-karte', 'aria-pressed': String(nr === o.stand.aktiv) },

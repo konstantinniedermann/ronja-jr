@@ -9,7 +9,7 @@ import { GAST, ortVon, type LevelId, type Manifest } from '../../src/shared/type
 const ORDNER = join(import.meta.dirname, '../../public/assets')
 const lies = (pfad: string) => JSON.parse(readFileSync(join(ORDNER, pfad), 'utf8'))
 const m: Manifest = lies('manifest.json')
-const IDS: LevelId[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+const IDS: LevelId[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 const GERAETE = ['waschmaschine', 'tumbler', 'geschirrspueler', 'backofen']
 
 const atlanten = new Map<string, Set<string>>()
@@ -75,9 +75,9 @@ it('der Bach hat bei jedem Wetter Kacheln für beide Strömungen, sonst keine We
   expect(m.worlds.bach.tiles.strom_vor).not.toBe(m.worlds.bach.tiles.strom_zurueck)
 })
 
-it('vor den Levels 1 bis 10 steht je ein eigenes Kapitelbild', () => {
+it('vor den Levels 1 bis 14 steht je ein eigenes Kapitelbild', () => {
   expect(Object.keys(m.kapitel ?? {})).toEqual(IDS.slice(1).map(String))
-  expect(new Set(Object.values(m.kapitel!)).size).toBe(10)
+  expect(new Set(Object.values(m.kapitel!)).size).toBe(14)
 })
 
 it('die Menüs haben Fensterbild, Gäste und alle Symbole', () => {
@@ -120,7 +120,9 @@ describe.each(IDS)('Level %i', (id) => {
       const umarmt = variante(m.sprites, `${mensch}_umarmt`, level.world)
       // Eigene Kleider oder Möbel (Winter, Sofa) gelten auch in der Umarmung, am Bach dazu Ronjas Schwimmweste.
       const eigen = wartet !== mensch || ort === 'bach'
-      expect(umarmt).toBe(eigen ? `${mensch}_umarmt_${ort}` : `${mensch}_umarmt`)
+      // Im Albtraum ist überall dasselbe Blut.
+      if (level.hart) expect([wartet, umarmt]).toEqual([`${mensch}_blut`, `${mensch}_umarmt_blut`])
+      else expect(umarmt).toBe(eigen ? `${mensch}_umarmt_${ort}` : `${mensch}_umarmt`)
     }
   })
   it('hat Ebenen, Kacheln, Klippenränder, Zierde und Vorschaubild', () => {

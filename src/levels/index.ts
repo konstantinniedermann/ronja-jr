@@ -10,6 +10,10 @@ import { level7 } from './level7'
 import { level8 } from './level8'
 import { level9 } from './level9'
 import { level10 } from './level10'
+import { level11 } from './level11'
+import { level12 } from './level12'
+import { level13 } from './level13'
+import { level14 } from './level14'
 
 export const LEVELS: Record<LevelId, LevelDef> = {
   0: level0,
@@ -23,5 +27,9 @@ export const LEVELS: Record<LevelId, LevelDef> = {
   8: level8,
   9: level9,
   10: level10,
+  11: level11,
+  12: level12,
+  13: level13,
+  14: level14,
 }
 export { parseLevel } from './parser'

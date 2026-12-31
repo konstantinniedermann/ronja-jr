@@ -1,4 +1,4 @@
-// Elf Fassungen desselben Themas: Tonstufen der Dur-Tonleiter, je Welt Tonart, Klang und Tempo.
+// Fünfzehn Fassungen desselben Themas: Tonstufen der Tonleiter, je Welt Tonart, Klang und Tempo.
 import type { WorldId } from '../shared/types'
 
 /** Achtel je Takt. */
@@ -14,6 +14,8 @@ export interface Takt {
 export interface Lied {
   /** MIDI-Nummer der Tonstufe 0 */
   grundton: number
+  /** Moll statt Dur */
+  moll?: boolean
   /** Viertel je Minute */
   tempo: number
   welle: OscillatorType
@@ -162,5 +164,49 @@ export const LIEDER: Record<WorldId, Lied> = {
     anschlag: 0.01,
     bindung: 0.8,
     begleitung: 'nachschlag',
+  }),
+  // C-Dur wie im Haus, aber ausgeruht und flink
+  haus_morgen: fassung({
+    grundton: 60,
+    tempo: 140,
+    welle: 'triangle',
+    filter: 4200,
+    anschlag: 0.012,
+    bindung: 0.8,
+    begleitung: 'nachschlag',
+  }),
+  // Der Albtraum: dasselbe Thema in Moll, tief und verzerrt
+  // Cis-Moll, schleppend
+  wald_blut: fassung({
+    grundton: 49,
+    moll: true,
+    tempo: 96,
+    welle: 'sawtooth',
+    filter: 900,
+    anschlag: 0.05,
+    bindung: 1,
+    begleitung: 'arpeggio',
+  }),
+  // G-Moll, gehetzt
+  dorf_blut: fassung({
+    grundton: 55,
+    moll: true,
+    tempo: 156,
+    welle: 'sawtooth',
+    filter: 1300,
+    anschlag: 0.01,
+    bindung: 0.6,
+    begleitung: 'nachschlag',
+  }),
+  // Es-Moll, wie eine kaputte Spieldose, die durchdreht
+  haus_blut: fassung({
+    grundton: 51,
+    moll: true,
+    tempo: 172,
+    welle: 'square',
+    filter: 1800,
+    anschlag: 0.005,
+    bindung: 0.5,
+    begleitung: 'arpeggio',
   }),
 }

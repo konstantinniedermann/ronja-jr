@@ -2,6 +2,7 @@
 import {
   DECKEN_LEVEL,
   GAST,
+  istAlbtraum,
   ortVon,
   type DogAtlas,
   type EntityKind,
@@ -41,9 +42,16 @@ export const HUD_BILDER = [
   'pause',
 ] as const satisfies readonly UiArt[]
 
-/** `<name>_<welt>` geht vor, wenn es das gibt, dann `<name>_<ort>`: Auf dem Heimweg gelten Winterkleider und Möbel des Orts. */
+/** Was im Albtraum fliegt und liegen bleibt, siehe blutbad.ts */
+export const GLIEDER = ['bein', 'rippen', 'darm', 'ohr', 'brocken', 'auge'] as const
+
+/**
+ * `<name>_<welt>` geht vor, wenn es das gibt, im Albtraum dann `<name>_blut`, zuletzt `<name>_<ort>`: Auf dem Heimweg
+ * gelten Winterkleider und Möbel des Orts.
+ */
 export function variante(sprites: ManifestTeil['sprites'], name: string, welt: WorldId): string {
-  return [`${name}_${welt}`, `${name}_${ortVon(welt)}`].find((n) => sprites?.[n]) ?? name
+  const blut = welt.endsWith('_blut') ? [`${name}_blut`] : []
+  return [`${name}_${welt}`, ...blut, `${name}_${ortVon(welt)}`].find((n) => sprites?.[n]) ?? name
 }
 
 /** Alle Figuren und Dinge, die in diesem Level vorkommen. */
@@ -57,6 +65,9 @@ export function spriteNamen(level: LevelDef): string[] {
     for (const z of ZUSATZ[e.kind] ?? []) namen.add(e.kind + z)
   }
   if (level.id === DECKEN_LEVEL) namen.add('decke')
+  if (istAlbtraum(level.id))
+    for (const n of ['checkpoint_tot', 'ziel_tot', 'stueck_lache', ...GLIEDER.map((g) => `stueck_${g}`)])
+      namen.add(n)
   return [...namen]
 }
 

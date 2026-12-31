@@ -1,7 +1,7 @@
 // Was über dem laufenden Spiel liegt: Laden, Pause, «Nochmal!», Ladefehler.
 import type { LevelId } from '../../shared/types'
 import { LEVEL_VORGABEN } from '../../sim/constants'
-import { ortBild, ronja, ronjaSchuettelt } from '../bilder'
+import { ortBild, ronja, ronjaSchuettelt, sprite } from '../bilder'
 import { h, knopf } from '../dom'
 import { symbol } from '../symbole'
 import { MENUE } from '../texte'
@@ -91,6 +91,41 @@ export function nochmal(o: { weiter(): void; levels(): void }): HTMLElement {
       { class: 'reihe' },
       knopf(MENUE.levelauswahl, o.levels, { symbol: 'karte' }),
       knopf(MENUE.nochmal, o.weiter, { symbol: 'nochmal', art: 'haupt', klasse: 'riesig' }),
+    ),
+  )
+}
+
+/** Im Albtraum gibt es keine neuen Herzen: Das Level beginnt von vorn. */
+export function zerfetzt(o: { neustart(): void; levels(): void }): HTMLElement {
+  return dialog(
+    'leer blutig',
+    MENUE.zerfetzt,
+    h(
+      'div',
+      { class: 'leer-mitte' },
+      sprite('stueck_rippen', 'leer-rest'),
+      h('div', {}, h('p', {}, MENUE.zerfetztText)),
+    ),
+    h(
+      'div',
+      { class: 'reihe' },
+      knopf(MENUE.levelauswahl, o.levels, { symbol: 'karte' }),
+      knopf(MENUE.vonVorn, o.neustart, { symbol: 'nochmal', art: 'haupt', klasse: 'riesig' }),
+    ),
+  )
+}
+
+/** Einmal je Name vor dem Albtraum. */
+export function ab18(o: { ja(): void; nein(): void }): HTMLElement {
+  return dialog(
+    'blutig ab18',
+    MENUE.ab18,
+    h('p', {}, MENUE.ab18Text),
+    h(
+      'div',
+      { class: 'reihe' },
+      knopf(MENUE.ab18Nein, o.nein, { symbol: 'zurueck', art: 'haupt' }),
+      knopf(MENUE.ab18Ja, o.ja, { symbol: 'weiter' }),
     ),
   )
 }

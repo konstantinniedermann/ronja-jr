@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { computeScore } from '../../src/shared/score'
 import type { LevelDef, LevelId, RunResult } from '../../src/shared/types'
-import { benenne, bilanz, eintragen, neuesProfil, pruefeNick, rangliste } from '../../src/ui/bestenliste'
+import {
+  albtraumOffen,
+  benenne,
+  bilanz,
+  eintragen,
+  istOffen,
+  neuesProfil,
+  pruefeNick,
+  rangliste,
+} from '../../src/ui/bestenliste'
 import type { Profil, Save } from '../../src/ui/storage'
 import { minilevel } from '../fixtures/minilevel'
 
@@ -81,12 +90,12 @@ describe('eintragen', () => {
     })
   })
 
-  it('schaltet höchstens Level 10 frei und nie zurück', () => {
+  it('schaltet höchstens Level 11 frei und nie zurück', () => {
     const fuenf = eintragen(neuesProfil('Mia'), lauf({ level: 5 }), level(5), 1)
     expect(fuenf.profil.unlocked).toBe(6)
-    const zehn = eintragen(fuenf.profil, lauf({ level: 10 }), level(10), 2)
-    expect(zehn.profil.unlocked).toBe(10)
-    expect(eintragen(zehn.profil, lauf(), level(1), 3).profil.unlocked).toBe(10)
+    const zehn = eintragen(fuenf.profil, lauf({ level: 11 }), level(11), 2)
+    expect(zehn.profil.unlocked).toBe(11)
+    expect(eintragen(zehn.profil, lauf(), level(1), 3).profil.unlocked).toBe(11)
   })
 
   it('wertet das Tutorial nicht, gibt aber Sterne und Freischaltung', () => {
@@ -95,6 +104,36 @@ describe('eintragen', () => {
     expect(e.profil.best).toEqual({})
     expect(e.profil.stars[0]).toEqual([true, false, false])
     expect(e.profil.unlocked).toBe(1)
+  })
+})
+
+describe('Albtraum', () => {
+  const voll = [true, true, true] as [boolean, boolean, boolean]
+  const mit = (n: number) => {
+    const p = neuesProfil('Mia')
+    p.unlocked = 11
+    for (let id = 0; id <= n; id++) p.stars[id as LevelId] = voll
+    return p
+  }
+
+  it('öffnet sich mit dem 30. Stern, das Tutorial zählt nicht', () => {
+    const fast = mit(10)
+    fast.stars[10] = [true, false, true]
+    expect([albtraumOffen(mit(9)), albtraumOffen(fast), albtraumOffen(mit(10))]).toEqual([false, false, true])
+    expect(istOffen(fast, 12)).toBe(false)
+  })
+
+  it('geht Level um Level auf und ändert weder Heimweg noch Gesamtwertung', () => {
+    const vorher = mit(10)
+    expect([12, 13, 14].map((id) => istOffen(vorher, id as LevelId))).toEqual([true, false, false])
+    const { profil: p, neuerBestwert, score } = eintragen(vorher, lauf({ level: 12 }), level(12), 5)
+    expect(neuerBestwert).toBe(true)
+    expect(p.unlocked).toBe(11)
+    expect([12, 13, 14].map((id) => istOffen(p, id as LevelId))).toEqual([true, true, false])
+    expect(bilanz(p)).toEqual(bilanz(vorher))
+    expect(bilanz(p).sterne).toEqual({ hat: 30, von: 33 })
+    expect(rangliste(save([p]), 'gesamt')).toEqual([])
+    expect(rangliste(save([p]), 12)).toMatchObject([{ nick: 'Mia', score }])
   })
 })
 
@@ -198,7 +237,7 @@ describe('bilanz', () => {
       ...profil('Mia', { 1: { score: 1200, at: 1 }, 5: { score: 300, at: 2 } }),
       stars: { 0: [true, true, true], 1: [true, false, true], 5: [true, true, true] },
     }
-    expect(bilanz(p)).toEqual({ sterne: { hat: 5, von: 30 }, punkte: 1500 })
-    expect(bilanz(neuesProfil())).toEqual({ sterne: { hat: 0, von: 30 }, punkte: 0 })
+    expect(bilanz(p)).toEqual({ sterne: { hat: 5, von: 33 }, punkte: 1500 })
+    expect(bilanz(neuesProfil())).toEqual({ sterne: { hat: 0, von: 33 }, punkte: 0 })
   })
 })

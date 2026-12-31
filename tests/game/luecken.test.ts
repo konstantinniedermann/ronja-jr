@@ -36,7 +36,7 @@ test('Senke neben Abgrund, auch am Rand des Levels', () => {
   })
 })
 
-test.each([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as LevelId[])(
+test.each([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] as LevelId[])(
   'Level %i: Abgrund und Senke überschneiden sich nie',
   (id) => {
     const l = LEVELS[id]

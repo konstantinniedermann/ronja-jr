@@ -264,9 +264,9 @@ export function verliereHerz(n: SimState): void {
   n.noHit = false
 }
 
-/** Nach zu vielen Patzern im selben Abschnitt kommt die Blase, aber nie, solange kein Herz mehr da ist. */
-export function pruefeBlase(n: SimState): void {
-  if (n.blase || n.patzer < BLASE_AB || n.hearts <= 0) return
+/** Nach zu vielen Patzern im selben Abschnitt kommt die Blase, aber nie, solange kein Herz mehr da ist, und nie im Albtraum. */
+export function pruefeBlase(n: SimState, level: LevelDef): void {
+  if (level.hart || n.blase || n.patzer < BLASE_AB || n.hearts <= 0) return
   n.blase = true
   n.helped = true
   melde(n, 'blase')
@@ -472,7 +472,7 @@ export function stosse(n: SimState, alt: SimState, level: LevelDef, warUnverwund
   verliereHerz(n)
   p.invulnerable = INVULNERABLE_TICKS
   melde(n, 'treffer')
-  pruefeBlase(n)
+  pruefeBlase(n, level)
   return true
 }
 

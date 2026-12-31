@@ -13,6 +13,8 @@ const EINMALIG: Partial<Record<WorldId, { von: number; bis: number }>> = {
   berge_abend: { von: 972, bis: 1668 }, // Sonne
   dorf_nacht: { von: 503, bis: 1980 }, // Kirche und Mond
   wald_nacht: { von: 726, bis: 1314 }, // Mond
+  wald_blut: { von: 910, bis: 1970 }, // Blutmond
+  dorf_blut: { von: 503, bis: 1980 }, // Kirche und Blutmond
   garten_morgen: { von: -180, bis: 1460 }, // Sonne und Haus
 }
 /** Tempo der Ferne gegenüber der Kamera, mit etwas Einmaligem höchstens `RUHIG`. */

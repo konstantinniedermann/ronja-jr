@@ -55,6 +55,7 @@ export function schwebt(i: number, n: number, zeit: number, wind = 0): Schwebend
 const LAUB = { frame: F.blatt, farben: [0x8ecb5a, 0xb9dc6a], gross: 0.34 }
 const ART: Partial<Record<WorldId, { frame: string; farben: number[]; gross: number }>> = {
   wald: { frame: F.blatt, farben: [0xe98a2b, 0xd8572a, 0xf2b736], gross: 0.36 },
+  wald_blut: { frame: F.blatt, farben: [0x8f0a14, 0xc4101c, 0x4a1a1a], gross: 0.36 },
   berge: { frame: F.flocke, farben: [0xffffff], gross: 0.4 },
 }
 const TEILCHEN = 11

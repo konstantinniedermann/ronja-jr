@@ -86,7 +86,8 @@ export class Hinweisleiste {
       this.zeige(this.level.hints[s.hintsDone[n - 1]!]!.textKey)
     }
     this.gesehen = n
-    const hilfe = this.stau.hilfe
+    // Im Albtraum hilft niemand.
+    const hilfe = this.level.hart ? null : this.stau.hilfe
     if (hilfe && (this.gezeigt !== hilfe || this.rest <= 0)) this.zeige(hilfe)
     if (this.nachher && this.rest <= 0 && s.status !== 'wartet') {
       this.zeige(this.nachher)

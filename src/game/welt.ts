@@ -46,6 +46,11 @@ const WETTER: Record<WorldId, { frame: string; n: number; vx: number; vy: number
   bach_gewitter: { frame: F.tropfen, n: 46, vx: -120, vy: 760, farben: [0xcfe6f5, 0xffffff] },
   wald_nacht: { frame: F.funke, n: 18, vx: -10, vy: -12, farben: [0xdfff7a, 0xf6ffb0] },
   garten_morgen: { frame: F.funke, n: 14, vx: -12, vy: -10, farben: [0xfff0c0, 0xffd9c8] },
+  haus_morgen: { frame: F.funke, n: 12, vx: 6, vy: -5, farben: [0xfff0c0, 0xffffff] },
+  // Glut im Wald, Blutregen im Dorf, Tropfen von der Decke im Haus
+  wald_blut: { frame: F.funke, n: 26, vx: -20, vy: -46, farben: [0xff5a2a, 0xffa03a, 0xc4101c] },
+  dorf_blut: { frame: F.tropfen, n: 40, vx: -90, vy: 640, farben: [0xc4101c, 0x8f0a14] },
+  haus_blut: { frame: F.tropfen, n: 14, vx: 0, vy: 420, farben: [0xc4101c, 0x8f0a14] },
 }
 
 /** Gezeichnete Füllung von Lücken ab der Bodenoberkante, darunter ihre letzte Zeile bis zum Bildrand. */

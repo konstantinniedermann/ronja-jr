@@ -135,6 +135,8 @@ export const LEVEL_VORGABEN: readonly {
   width: number
   checkpoints: number
   kann: readonly Faehigkeit[]
+  /** Albtraum, siehe docs/spec.md §15 */
+  hart?: boolean
 }[] = [
   { world: 'haus', speed: 240, width: 200, checkpoints: 2, kann: [] },
   { world: 'garten', speed: 260, width: 330, checkpoints: 3, kann: ['segeln'] },
@@ -147,4 +149,8 @@ export const LEVEL_VORGABEN: readonly {
   { world: 'bach_gewitter', speed: 330, width: 720, checkpoints: 6, kann: ['segeln', 'wandsprung'] },
   { world: 'wald_nacht', speed: 345, width: 731, checkpoints: 6, kann: ['segeln', 'wandsprung'] },
   { world: 'garten_morgen', speed: 365, width: 963, checkpoints: 8, kann: ['segeln', 'wandsprung'] },
+  { world: 'haus_morgen', speed: 365, width: 716, checkpoints: 6, kann: ['segeln', 'wandsprung'] },
+  { world: 'wald_blut', speed: 380, width: 462, checkpoints: 2, kann: ['segeln', 'wandsprung'], hart: true },
+  { world: 'dorf_blut', speed: 390, width: 438, checkpoints: 2, kann: ['segeln', 'wandsprung'], hart: true },
+  { world: 'haus_blut', speed: 405, width: 470, checkpoints: 2, kann: ['segeln', 'wandsprung'], hart: true },
 ]

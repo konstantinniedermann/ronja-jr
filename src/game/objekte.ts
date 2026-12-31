@@ -10,13 +10,22 @@ import {
   WASCHMASCHINE_TAKT,
 } from '../sim/constants'
 import { kissenNummer } from '../sim/entities'
-import { DECKEN_LEVEL, GAST, ortVon, type EntityState, type LevelDef, type SimState } from '../shared/types'
+import {
+  DECKEN_LEVEL,
+  GAST,
+  istAlbtraum,
+  ortVon,
+  type EntityState,
+  type LevelDef,
+  type SimState,
+} from '../shared/types'
 import type { Ansicht } from './ansicht'
 import { EBENE, type Effekte } from './effekte'
+import { BLUTFARBEN, type Blutbad } from './blutbad'
 import { bildNummer, zeigeBild, type Bildfolge, type Kunst } from './kunst'
 import { haengtIn, leineTiefe } from './leine'
 import { flaecheUnter, legeSchatten } from './schatten'
-import { umarmung } from './umarmung'
+import { umarmung, zerrissen } from './umarmung'
 import { F, FX } from './zeichen'
 
 const S = 0.5
@@ -56,11 +65,19 @@ interface Folgen {
   aktiv: Bildfolge
   warnung: Bildfolge
   umarmt: Bildfolge
+  /** Nur im Albtraum */
+  tot: Bildfolge
 }
 
 /** Der Aufwind hat kein Bild, ihn zeichnet aufwind.ts. */
 const LEERES_BILD: Bildfolge = { key: [FX], frame: [F.funke], fps: 1, loop: true }
-const LEER: Folgen = { ruhe: LEERES_BILD, aktiv: LEERES_BILD, warnung: LEERES_BILD, umarmt: LEERES_BILD }
+const LEER: Folgen = {
+  ruhe: LEERES_BILD,
+  aktiv: LEERES_BILD,
+  warnung: LEERES_BILD,
+  umarmt: LEERES_BILD,
+  tot: LEERES_BILD,
+}
 const SCHNEESPUR = { winkel: -2.5, weite: 1, tempo: 130, g: 420, dauer: 0.5, gross: 0.34, um: 8 }
 
 /** So viele Ticks vor dem Erlöschen flackern die Äste. */
@@ -102,6 +119,7 @@ export class Objekte {
   private haufenSeit = LIEGT
   /** Was vom Verfolger wegfliegt: Schnee in den Bergen, sonst Staub des Riesentumblers */
   private readonly brocken: string
+  private readonly brockenFarben: readonly number[] | undefined
   /** Linke Grenze für das Warnschild */
   private links = 0
 
@@ -114,9 +132,12 @@ export class Objekte {
     private readonly ruhig: boolean,
     /** Nummern der Kissen, die dieser Spieler schon hat */
     gefunden: readonly number[],
+    /** Nur im Albtraum */
+    private readonly blut: Blutbad | null,
   ) {
     this.belegt = level.entities.map(() => null)
-    this.brocken = ortVon(level.world) === 'berge' ? F.schnee : F.staub
+    this.brocken = istAlbtraum(level.id) ? F.tropfen : ortVon(level.world) === 'berge' ? F.schnee : F.staub
+    this.brockenFarben = istAlbtraum(level.id) ? BLUTFARBEN : undefined
     this.folgen = level.entities.map(({ kind }) => {
       if (kind === 'wind') return LEER
       const ruhe = kunst.sprite(kind)
@@ -133,6 +154,7 @@ export class Objekte {
               ? kunst.sprite('ast_dunkel')
               : ruhe,
         umarmt: mensch ? kunst.sprite(`${kind}_umarmt`) : ruhe,
+        tot: mensch && blut ? kunst.sprite(`${kind}_tot`) : ruhe,
       }
     })
     this.ziel = level.entities.find((e) => e.kind === 'ziel') ?? { x: -9999, y: 0 }
@@ -220,7 +242,8 @@ export class Objekte {
   private zerplatze(e: EntityState): void {
     this.haufenSeit = 0
     this.haufen.setPosition(e.x, e.y).setVisible(true)
-    const schnee = { tempo: 300, g: 700, dauer: 0.7, um: 30 }
+    this.blut?.zerfetze(e.x, e.y - 40, 8, 1.1)
+    const schnee = { farben: this.brockenFarben, tempo: 300, g: 700, dauer: 0.7, um: 30 }
     this.fx.streue(this.brocken, 14, e.x, e.y - 48, { ...schnee, gross: 0.55 })
     this.fx.streue(F.staub, 3, e.x, e.y - 50, { tempo: 170, dauer: 0.4, gross: 0.5, um: 30 })
   }
@@ -407,7 +430,8 @@ export class Objekte {
         if (e.phase !== 'aktiv') break
         warnt = 1
         dy = -Math.abs(Math.sin(weg * 0.035)) * 3
-        if (puffen) this.fx.streue(this.brocken, 2, x - 30, y - 6, SCHNEESPUR)
+        if (puffen)
+          this.fx.streue(this.brocken, 2, x - 30, y - 6, { ...SCHNEESPUR, farben: this.brockenFarben })
         break
       }
       case 'sofa': {
@@ -510,6 +534,15 @@ export class Objekte {
     const hier = e.phase === 'aktiv' && Math.abs(s.player.x - e.x) < SIZE[e.kind][0]
     const u = hier ? umarmung(s, anteil) : null
     const drin = u?.phase === 'arme'
+    if (this.blut && e.phase === 'aktiv' && zerrissen(u, e.kind === 'ziel')) {
+      // Eben noch in den Armen: Jetzt reisst es den Menschen auseinander. Sonst liegt er schon da.
+      if (f.ueber.visible) this.blut.zerfetze(x, y - 60, 9, 1.2)
+      f.ueber.setVisible(false)
+      f.schild.setVisible(false)
+      zeigeBild(f.bild, folgen.tot, bildNummer(folgen.tot, zeit))
+      f.bild.setVisible(true)
+      return
+    }
     f.ueber.setVisible(drin)
     f.bild.setVisible(!drin)
     if (drin) {
@@ -537,7 +570,8 @@ export class Objekte {
     this.decke?.setVisible(da)
     if (!da) return
     if (this.feier >= 0) this.feier += dt
-    const froh = this.feier >= 0
+    // Im Albtraum liegt der Gast tot da.
+    const froh = this.feier >= 0 && !this.blut
     zeigeBild(this.gast, this.gastFolge, bildNummer(this.gastFolge, zeit * (froh && !this.ruhig ? 1.7 : 1)))
     this.gast
       .setPosition(x + 80, y - (froh && !this.ruhig ? Math.abs(Math.sin(this.feier * 8)) * 20 : 0))

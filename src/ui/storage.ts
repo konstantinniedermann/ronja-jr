@@ -1,5 +1,5 @@
 // Spielstand auf dem Gerät. Ist localStorage gesperrt oder voll, gilt der Stand im RAM.
-import { DECKEN_LEVEL, LETZTES_LEVEL, type LevelId } from '../shared/types'
+import { ALBTRAUM, DECKEN_LEVEL, istAlbtraum, LETZTES_LEVEL, type LevelId } from '../shared/types'
 import { GEWERTET, neuesProfil, nickSchluessel, saeubereNick } from './bestenliste'
 
 export type Bestwerte = Partial<Record<LevelId, { score: number; at: number }>>
@@ -14,6 +14,8 @@ export interface Profil {
   kapitel: LevelId[]
   /** Fassung der Levels, für die `best` gilt. Fehlt sie, stammt der Stand aus der ersten. */
   wertung: 2
+  /** Hat bestätigt, 18 zu sein: Erst dann beginnt der Albtraum. */
+  ab18?: true
   /** Bestwerte der ersten Fassung. Sie bleiben nur aufbewahrt. */
   bestAlt?: Bestwerte
 }
@@ -28,11 +30,13 @@ export interface Save {
 
 const SCHLUESSEL = 'ronja'
 /**
- * Zweitschrift der Levels ab 6 je Name. Ein noch offener Tab der Fassung ohne Heimweg streicht sie sonst beim
- * Speichern; diesen Schlüssel kennt er nicht.
+ * Zweitschrift der Levels ab 6 je Name. Ein noch offener Tab einer älteren Fassung streicht beim Speichern die Levels,
+ * die er nicht kennt; diesen Schlüssel kennt er nicht.
  */
-const HEIMWEG_SCHLUESSEL = 'ronja-heimweg'
-const LEVELS: readonly LevelId[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+const ZWEITSCHRIFT = 'ronja-zweitschrift'
+/** Die Zweitschrift der Fassung mit 10 Levels. Sie wird nur noch gelesen. */
+const ZWEITSCHRIFT_ALT = 'ronja-heimweg'
+const LEVELS: readonly LevelId[] = [0, ...GEWERTET, ...ALBTRAUM]
 const KISSEN: readonly number[] = [0, 1, 2]
 
 /** Der letzte bekannte Stand. Er gilt nur, wenn das Lesen oder das letzte Schreiben scheiterte. */
@@ -53,7 +57,8 @@ function leer(): Save {
 function leseBestwerte(roh: unknown): Bestwerte {
   const werte: Bestwerte = {}
   if (!istObjekt(roh)) return werte
-  for (const id of GEWERTET) {
+  for (const id of LEVELS) {
+    if (id === 0) continue
     const w = roh[id]
     if (istObjekt(w) && istZahl(w.score) && istZahl(w.at)) werte[id] = { score: w.score, at: w.at }
   }
@@ -68,7 +73,8 @@ function leseProfil(roh: Felder, gemerkt?: Profil): Profil {
   const p = neuesProfil(typeof roh.nick === 'string' ? saeubereNick(roh.nick) : '')
   const neu = roh.wertung === p.wertung
   const vorher = neu ? undefined : gemerkt
-  if (LEVELS.includes(roh.unlocked as LevelId)) p.unlocked = roh.unlocked as LevelId
+  if (LEVELS.includes(roh.unlocked as LevelId) && !istAlbtraum(roh.unlocked as LevelId))
+    p.unlocked = roh.unlocked as LevelId
   for (const id of LEVELS) {
     const sterne = istObjekt(roh.stars) ? roh.stars[id] : undefined
     if (Array.isArray(sterne)) p.stars[id] = [sterne[0] === true, sterne[1] === true, sterne[2] === true]
@@ -83,13 +89,15 @@ function leseProfil(roh: Felder, gemerkt?: Profil): Profil {
   // Nach jedem geschafften Level ist das nächste offen. So kommt auf den Heimweg, wer Level 5 schon früher geschafft
   // hat, und eine Freischaltung, die eine alte Fassung nicht kennt und verwirft, ist gleich wieder da.
   for (const id of LEVELS)
-    if (p.stars[id]?.[0]) p.unlocked = Math.min(LETZTES_LEVEL, Math.max(p.unlocked, id + 1)) as LevelId
+    if (p.stars[id]?.[0] && !istAlbtraum(id))
+      p.unlocked = Math.min(LETZTES_LEVEL, Math.max(p.unlocked, id + 1)) as LevelId
   const best = leseBestwerte(roh.best)
   const bestAlt = neu ? leseBestwerte(roh.bestAlt) : (vorher?.bestAlt ?? best)
   p.best = neu ? best : (vorher?.best ?? {})
   if (Object.keys(bestAlt).length > 0) p.bestAlt = bestAlt
   const kapitel = Array.isArray(roh.kapitel) ? roh.kapitel : (vorher?.kapitel ?? [])
-  p.kapitel = GEWERTET.filter((id) => kapitel.includes(id))
+  p.kapitel = LEVELS.filter((id) => id > 0 && kapitel.includes(id))
+  if (roh.ab18 === true) p.ab18 = true
   return p
 }
 
@@ -131,7 +139,7 @@ function findeProfil(s: Save | undefined, nick: unknown, platz: number): Profil 
 }
 
 /** Prüft die Form Feld für Feld; was nicht passt, bekommt den Standardwert. */
-function leseStand(roh: unknown, gemerkt?: Save, zweitschrift?: unknown): Save {
+function leseStand(roh: unknown, gemerkt?: Save, zweitschriften: unknown[] = []): Save {
   const s = leer()
   if (!istObjekt(roh) || roh.version !== 1) return s
   // Früher gab es nur einen Schalter für beides.
@@ -142,7 +150,7 @@ function leseStand(roh: unknown, gemerkt?: Save, zweitschrift?: unknown): Save {
   let aktiv: string | undefined
   for (const [i, eintrag] of (Array.isArray(roh.profile) ? roh.profile : []).entries()) {
     if (!istObjekt(eintrag)) continue
-    const p = leseProfil(mitHeimweg(eintrag, zweitschrift), findeProfil(gemerkt, eintrag.nick, i))
+    const p = leseProfil(zweitschriften.reduce(mitHeimweg, eintrag), findeProfil(gemerkt, eintrag.nick, i))
     const name = nickSchluessel(p.nick)
     if (!profile.has(name)) profile.set(name, p)
     if (i === roh.aktiv) aktiv = name
@@ -169,7 +177,11 @@ function lies(): Save {
     return (stand ??= leer())
   }
   try {
-    stand = leseStand(JSON.parse(text ?? 'null'), stand, liesZweitschrift())
+    stand = leseStand(
+      JSON.parse(text ?? 'null'),
+      stand,
+      [ZWEITSCHRIFT, ZWEITSCHRIFT_ALT].map(liesZweitschrift),
+    )
   } catch {
     stand = leer()
   }
@@ -183,9 +195,9 @@ function lies(): Save {
   return stand
 }
 
-function liesZweitschrift(): unknown {
+function liesZweitschrift(schluessel: string): unknown {
   try {
-    return JSON.parse(localStorage.getItem(HEIMWEG_SCHLUESSEL) ?? 'null')
+    return JSON.parse(localStorage.getItem(schluessel) ?? 'null')
   } catch {
     return undefined
   }
@@ -220,7 +232,7 @@ export const storage = {
       localStorage.setItem(SCHLUESSEL, JSON.stringify({ ...stand, sound }))
       if (stand.profile.some((p) => p.unlocked > DECKEN_LEVEL))
         localStorage.setItem(
-          HEIMWEG_SCHLUESSEL,
+          ZWEITSCHRIFT,
           JSON.stringify(
             Object.fromEntries(stand.profile.map((p) => [nickSchluessel(p.nick), heimwegVon(p)])),
           ),

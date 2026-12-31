@@ -1,6 +1,6 @@
-import type { LevelId } from '../../shared/types'
+import { ALBTRAUM, type LevelId } from '../../shared/types'
 import { LEVEL_VORGABEN } from '../../sim/constants'
-import { GEWERTET, rangliste } from '../bestenliste'
+import { albtraumOffen, GEWERTET, rangliste } from '../bestenliste'
 import { ortBild, ronja } from '../bilder'
 import { h, knopf, zahl } from '../dom'
 import type { Save } from '../storage'
@@ -9,7 +9,6 @@ import { MENUE } from '../texte'
 import { avatar } from './spieler'
 
 type Ansicht = LevelId | 'gesamt'
-const ANSICHTEN: readonly Ansicht[] = ['gesamt', ...GEWERTET]
 
 export function bestenliste(o: {
   stand: Save
@@ -19,8 +18,14 @@ export function bestenliste(o: {
   /** Gesetzt, wenn das namenlose Profil schon Punkte hat. */
   benennen?: () => void
 }): HTMLElement {
+  // Vom Albtraum steht hier nichts, bevor er offen ist.
+  const ansichten: readonly Ansicht[] = [
+    'gesamt',
+    ...GEWERTET,
+    ...(albtraumOffen(o.stand.profile[o.stand.aktiv]!) ? ALBTRAUM : []),
+  ]
   const inhalt = h('div', { class: 'rangliste', id: 'rangliste', role: 'tabpanel' })
-  const reiter = ANSICHTEN.map((a) => {
+  const reiter = ansichten.map((a) => {
     const welt = a === 'gesamt' ? undefined : LEVEL_VORGABEN[a]!.world
     const el = h(
       'button',
@@ -41,7 +46,7 @@ export function bestenliste(o: {
     if (!schritt) return
     const nr = reiter.findIndex((r) => r.ariaSelected === 'true')
     const neu = (nr + schritt + reiter.length) % reiter.length
-    zeige(ANSICHTEN[neu]!)
+    zeige(ansichten[neu]!)
     reiter[neu]!.focus()
   })
 
@@ -79,11 +84,11 @@ export function bestenliste(o: {
   }
 
   function zeige(ansicht: Ansicht) {
-    for (const [i, a] of ANSICHTEN.entries()) {
+    for (const [i, a] of ansichten.entries()) {
       reiter[i]!.setAttribute('aria-selected', String(a === ansicht))
       reiter[i]!.tabIndex = a === ansicht ? 0 : -1
     }
-    rolleHin(reiter[ANSICHTEN.indexOf(ansicht)]!)
+    rolleHin(reiter[ansichten.indexOf(ansicht)]!)
     el.dataset.welt = ansicht === 'gesamt' ? 'haus' : LEVEL_VORGABEN[ansicht]!.world
     const raenge = rangliste(o.stand, ansicht)
     if (!raenge.length) {

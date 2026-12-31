@@ -9,17 +9,33 @@ import {
 import { spielende } from '../gemeinsam/spielende'
 import type { GameHandle, StartGame } from '../game/vertrag'
 import { stars } from '../shared/score'
-import { DECKEN_LEVEL, LETZTES_LEVEL, type LevelDef, type LevelId, type RunResult } from '../shared/types'
+import {
+  ALBTRAUM,
+  DECKEN_LEVEL,
+  istAlbtraum,
+  LETZTES_LEVEL,
+  type LevelDef,
+  type LevelId,
+  type RunResult,
+} from '../shared/types'
 import { LEVEL_VORGABEN } from '../sim/constants'
-import { benenne, bilanz, eintragen, pruefeNick } from './bestenliste'
+import { albtraumOffen, benenne, bilanz, eintragen, pruefeNick } from './bestenliste'
 import { ladeHeimwegSchluss, ladeKapitelBild, ladeSchluss, ladeVor, wenigBewegung } from './bilder'
 import { h, knopf, spaeter, zahl } from './dom'
 import { bestenliste } from './screens/bestenliste'
-import { ANFANG, HEIMWEG_SCHLUSS, SCHLUSS, geschichte, kapitel } from './screens/geschichte'
-import { levelauswahl } from './screens/levelauswahl'
+import {
+  ALBTRAUM_SCHLUSS,
+  ANFANG,
+  HEIMWEG_SCHLUSS,
+  SCHLUSS,
+  geschichte,
+  kapitel,
+  type Seite,
+} from './screens/geschichte'
+import { levelauswahl, type Kartenseite } from './screens/levelauswahl'
 import { resultat, type ResultatDaten } from './screens/resultat'
 import { spielerwahl, spitzname } from './screens/spieler'
-import { ladefehler, laden, nochmal, pause } from './screens/spielende'
+import { ab18, ladefehler, laden, nochmal, pause, zerfetzt } from './screens/spielende'
 import { titel } from './screens/titel'
 import { storage, type Profil } from './storage'
 import './style.css'
@@ -85,7 +101,9 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
   let ladevorgang = 0
   let nachNameGefragt = false
   /** Zuletzt gezeigte Seite der Karte. Ohne Angabe gilt der Heimweg, sobald es ihn gibt. */
-  let kartenseite: 'hinweg' | 'heimweg' | undefined
+  let kartenseite: Kartenseite | undefined
+  /** Mit diesem Lauf kam der 30. Stern: Das Resultat verrät, dass es auf der Karte weitergeht. */
+  let erwacht = false
 
   // --- Bildschirme und Zurück-Taste ---------------------------------------------------------------
   let schirm: HTMLElement | undefined
@@ -245,11 +263,13 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
     })
   }
 
-  /** Alles, was dieses Profil von der Geschichte schon kennt. */
+  /** Alles, was dieses Profil von der Geschichte schon kennt. Der Albtraum bleibt weg: Hier blättern auch Kinder. */
   function zeigeRueckblick() {
     const p = aktiv()
     const gesehen = (heimweg: boolean) =>
-      p.kapitel.filter((id) => id > DECKEN_LEVEL === heimweg).flatMap((id) => kapitel(id) ?? [])
+      p.kapitel
+        .filter((id) => !istAlbtraum(id) && id > DECKEN_LEVEL === heimweg)
+        .flatMap((id) => kapitel(id) ?? [])
     const seiten = [
       ...ANFANG,
       ...gesehen(false),
@@ -276,8 +296,8 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
     zeige(
       levelauswahl({
         profil: aktiv(),
-        heimweg: aktiv().unlocked > DECKEN_LEVEL && kartenseite !== 'hinweg',
-        gewechselt: (heimweg) => (kartenseite = heimweg ? 'heimweg' : 'hinweg'),
+        seite: kartenseite ?? (aktiv().unlocked > DECKEN_LEVEL ? 'heimweg' : 'hinweg'),
+        gewechselt: (seite) => (kartenseite = seite),
         ton: tonKnoepfe(),
         zurueck: zeigeTitel,
         bestenliste: () => zeigeBestenliste(zeigeLevels),
@@ -297,6 +317,7 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
         stand,
         waehle: (nr) => {
           storage.update({ aktiv: nr })
+          erwacht = false
           kartenseite = undefined
           zeigeLevels()
         },
@@ -397,8 +418,23 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
     spiel?.play(id, { gefunden: aktiv().kissen[id] ?? [] })
   }
 
+  function frageAlter(dann: () => void) {
+    zeigeDialog(
+      ab18({
+        ja: () => {
+          aendere({ ...aktiv(), ab18: true })
+          schliesseDialog()
+          dann()
+        },
+        nein: schliesseDialog,
+      }),
+      schliesseDialog,
+    )
+  }
+
   /** Vor dem ersten Start eines Levels kommt je Profil sein Kapitelbild. */
   function beginne(id: LevelId) {
+    if (istAlbtraum(id) && !aktiv().ab18) return frageAlter(() => beginne(id))
     const seite = aktiv().kapitel.includes(id) ? undefined : kapitel(id)
     if (!seite) return void starte(id)
     zeige(
@@ -417,7 +453,7 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
     const nr = ++ladevorgang
     const gilt = () => nr === ladevorgang
     aktuell = id
-    kartenseite = id > DECKEN_LEVEL ? 'heimweg' : 'hinweg'
+    kartenseite = istAlbtraum(id) ? 'albtraum' : id > DECKEN_LEVEL ? 'heimweg' : 'hinweg'
     const schirmHier = laden(id, zeigeLevels)
     zeige(schirmHier.el, zeigeLevels)
     const mindestens = new Promise((r) => setTimeout(r, spiel ? UEBERGANG_MS : LADEN_MIN_MS))
@@ -535,6 +571,11 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
     zeigeLevels()
   }
 
+  function vonVorn() {
+    spieleLos()
+    spiele(aktuell)
+  }
+
   function zeigePause() {
     if (dialogZurueck) return
     audio.music(null)
@@ -547,10 +588,7 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
       pause({
         ton: tonKnoepfe(),
         weiter,
-        neustart: () => {
-          spieleLos()
-          spiele(aktuell)
-        },
+        neustart: vonVorn,
         levels: zeigeLevels,
         ueberspringen: aktuell === 0 ? ueberspringeTutorial : undefined,
       }),
@@ -560,13 +598,15 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
   }
 
   function zeigeNochmal() {
-    const el = nochmal({
-      weiter: () => {
-        schliesseDialog()
-        spiel?.continueRun()
-      },
-      levels: zeigeLevels,
-    })
+    const el = istAlbtraum(aktuell)
+      ? zerfetzt({ neustart: vonVorn, levels: zeigeLevels })
+      : nochmal({
+          weiter: () => {
+            schliesseDialog()
+            spiel?.continueRun()
+          },
+          levels: zeigeLevels,
+        })
     zeigeDialog(el, zeigeLevels, { sperre: TIPPSPERRE_NACH_LAUF_MS })
   }
 
@@ -576,12 +616,13 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
     if (gespeichert) return gespeichert
     const level = levels[lauf.level]
     const { profil, score, neuerBestwert } = eintragen(aktiv(), lauf, level, Date.now())
+    erwacht ||= albtraumOffen(profil) && !albtraumOffen(aktiv())
     aendere(profil)
     if (lauf.level === DECKEN_LEVEL) {
       kartenseite = 'heimweg'
       ladeSchluss().catch(() => {})
     }
-    if (lauf.level === LETZTES_LEVEL) ladeHeimwegSchluss().catch(() => {})
+    if (lauf.level === LETZTES_LEVEL || lauf.level === ALBTRAUM.at(-1)) ladeHeimwegSchluss().catch(() => {})
     else ladeKapitelBild((lauf.level + 1) as LevelId).catch(() => {})
     return (gespeichert = {
       lauf,
@@ -599,8 +640,12 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
     imLauf = false
     spiel?.pause()
     root.classList.remove('spielt')
-    const seite =
-      lauf.level === DECKEN_LEVEL ? SCHLUSS : lauf.level === LETZTES_LEVEL ? HEIMWEG_SCHLUSS : undefined
+    const schluesse: Partial<Record<LevelId, Seite>> = {
+      [DECKEN_LEVEL]: SCHLUSS,
+      [LETZTES_LEVEL]: HEIMWEG_SCHLUSS,
+      [ALBTRAUM.at(-1)!]: ALBTRAUM_SCHLUSS,
+    }
+    const seite = schluesse[lauf.level]
     if (!seite) return zeigeResultat(daten)
     const schluss = geschichte([seite], () => zeigeResultat(daten))
     zeige(schluss, () => zeigeResultat(daten), TIPPSPERRE_NACH_LAUF_MS)
@@ -619,7 +664,7 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
       ruhig,
       weiter: mitName(() => {
         if (lauf.level === LETZTES_LEVEL) zeigeSpielende()
-        else if (lauf.level === 0) zeigeLevels()
+        else if (lauf.level === 0 || lauf.level === ALBTRAUM.at(-1)) zeigeLevels()
         else beginne((lauf.level + 1) as LevelId)
       }),
       nochmal: mitName(() => void starte(lauf.level)),
@@ -635,6 +680,8 @@ export function startApp(root: HTMLElement, ersatz: Partial<Anschluesse> = {}): 
       },
     })
     zeige(el, zeigeLevels, ruhig ? TIPPSPERRE_MS : TIPPSPERRE_NACH_LAUF_MS)
+    if (erwacht) melde(MENUE.albtraumErwacht)
+    erwacht = false
   }
 
   function zeigeSpielende() {

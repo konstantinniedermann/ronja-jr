@@ -69,7 +69,9 @@ async function holeBild(waehle: (m: Teilmanifest) => string | undefined): Promis
 /** Lädt Symbole und Ortsbilder vor, damit sie beim Bildschirmwechsel sofort stehen. Mehrfach aufrufbar. */
 export async function ladeVor(): Promise<void> {
   const { ui, orte } = await ladeManifest()
-  const fehlend = Object.entries({ ...ui, ...orte }).filter(([name]) => !bereit.has(name))
+  const fehlend = Object.entries({ ...ui, ...orte }).filter(
+    ([name]) => !bereit.has(name) && !name.endsWith('_blut'),
+  )
   await Promise.all(
     fehlend.map(([name, pfad]) =>
       ladeBild(pfad).then(

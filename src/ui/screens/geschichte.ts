@@ -41,11 +41,13 @@ export const SCHLUSS: Seite = {
 /** Nach dem Heimweg schlafen alle unter der Decke ein. */
 export const HEIMWEG_SCHLUSS: Seite = {
   text: MENUE.heimwegSchluss,
-  welt: 'garten_morgen',
+  welt: 'haus_morgen',
   bild: () => [heimwegSchlussBild()],
   ladeVor: ladeHeimwegSchluss,
   schluss: true,
 }
+/** Nach dem Albtraum: dasselbe Sofa, alle leben. Oder? */
+export const ALBTRAUM_SCHLUSS: Seite = { ...HEIMWEG_SCHLUSS, text: MENUE.albtraumSchluss }
 /** Das Kapitelbild vor Level `id`; das Tutorial hat keines. */
 export function kapitel(id: LevelId): Seite | undefined {
   if (id === 0) return undefined

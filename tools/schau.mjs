@@ -56,14 +56,14 @@ const profil = (nick, unlocked, punkte) => ({
   nick,
   unlocked,
   wertung: 2,
-  kapitel: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  kapitel: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
   stars: Object.fromEntries(punkte.map((_, i) => [i, sterne(1 + ((i + nick.length) % 3))])),
   best: Object.fromEntries(punkte.map((p, i) => [i, { score: p, at: i + 1 }]).slice(1)),
 })
 const NEU = null
 const MITTE = stand([profil('Mia', 3, [0, 2406, 2890])])
 const VIELE = stand([
-  profil('Mia', 10, [0, 2406, 2890, 3120, 4015, 5230, 4120, 4380, 4710, 5020, 6340]),
+  profil('Mia', 11, [0, 2406, 2890, 3120, 4015, 5230, 4120, 4380, 4710, 5020, 6340, 6120]),
   profil('Tom', 5, [0, 2210, 2960, 2980, 3890]),
   profil('Grossmami', 3, [0, 1840, 2100]),
   profil('Maximilian12', 4, [0, 1990, 2330, 2510]),
@@ -157,11 +157,11 @@ const MENUES = {
   kapitel: [
     {
       ...MITTE,
-      profile: [{ ...MITTE.profile[0], unlocked: 10, stars: { 5: [true, false, false] }, kapitel: [] }],
+      profile: [{ ...MITTE.profile[0], unlocked: 11, stars: { 5: [true, false, false] }, kapitel: [] }],
     },
     async (page, foto) => {
       await zuLevels(page)
-      for (const id of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+      for (const id of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
         await waehle(page, id)
         await ruhe(page, 1000)
         await foto(`kapitel-${id}`)
@@ -207,7 +207,7 @@ const MENUES = {
   resultat: [OHNE, resultate([1])],
   tutorialfertig: [stand([profil('', 0, [])]), resultate([0])],
   schluss: [VIELE, resultate([5])],
-  heimschluss: [VIELE, resultate([10])],
+  heimschluss: [VIELE, resultate([11])],
   hochformat: [
     MITTE,
     async (page, foto) => {
@@ -229,7 +229,7 @@ function resultate(ids) {
         },
         [id, bandFuer(id)],
       )
-      if (id === 5 || id === 10) {
+      if (id === 5 || id === 11 || id === 14) {
         await page.locator('.geschichte').waitFor({ timeout: 60_000 })
         await ruhe(page, 1000)
         await foto('schlussbild')

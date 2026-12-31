@@ -1,5 +1,6 @@
-import { DECKEN_LEVEL, GAST, LETZTES_LEVEL, type LevelId } from '../../shared/types'
+import { ALBTRAUM, DECKEN_LEVEL, GAST, istAlbtraum, type LevelId } from '../../shared/types'
 import { LEVEL_VORGABEN } from '../../sim/constants'
+import { albtraumOffen, istOffen } from '../bestenliste'
 import { kartenBild, ortBild, ronja, sprite } from '../bilder'
 import { h, knopf, zeichnung } from '../dom'
 import type { Profil } from '../storage'
@@ -17,9 +18,15 @@ const ORTE: readonly [number, number][] = [
   [74, 61.6],
   [90, 38.7],
 ]
-/** Auf dem Heimweg geht es denselben Weg zurück: Level 6 steht bei den Bergen, am Ende wartet das Haus. */
-const HINWEG: readonly LevelId[] = [0, 1, 2, 3, 4, 5]
-const HEIMWEG: readonly LevelId[] = [10, 9, 8, 7, 6]
+export type Kartenseite = 'hinweg' | 'heimweg' | 'albtraum'
+/**
+ * Level je Ort, von links. Auf dem Heimweg geht es denselben Weg zurück, im Albtraum auch, aber nur noch drei Orte weit.
+ */
+const WEGE: Record<Kartenseite, readonly (LevelId | null)[]> = {
+  hinweg: [0, 1, 2, 3, 4, 5],
+  heimweg: [11, 10, 9, 8, 7, 6],
+  albtraum: [ALBTRAUM[2]!, null, ALBTRAUM[1]!, null, ALBTRAUM[0]!, null],
+}
 /** Pfoten zwischen zwei Orten, als Anteil des Weges vom unteren Ort aus (oben ist das Schild im Weg). */
 const SCHRITTE = [0.41, 0.52]
 /** Abstand der Pfoten von der Wegmitte in Prozent der Bildbreite */
@@ -29,9 +36,9 @@ const weltVon = (id: LevelId) => LEVEL_VORGABEN[id]!.world
 
 export function levelauswahl(o: {
   profil: Profil
-  /** Zuerst den Heimweg zeigen */
-  heimweg: boolean
-  gewechselt(heimweg: boolean): void
+  /** Diese Seite zuerst zeigen */
+  seite: Kartenseite
+  gewechselt(seite: Kartenseite): void
   ton: HTMLElement
   zurueck(): void
   bestenliste(): void
@@ -67,9 +74,9 @@ export function levelauswahl(o: {
   function ort(id: LevelId, [x, y]: readonly [number, number]): HTMLElement {
     const welt = weltVon(id)
     const text = MENUE.orte[welt].name
-    const offen = id <= profil.unlocked
+    const offen = istOffen(profil, id)
     const sterne = profil.stars[id]
-    const dran = offen && id === profil.unlocked && !sterne
+    const dran = offen && (istAlbtraum(id) || id === profil.unlocked) && !sterne
     const anzahl = sterne?.filter(Boolean).length ?? 0
     const knoten = h(
       'button',
@@ -81,7 +88,7 @@ export function levelauswahl(o: {
         'aria-label': `${MENUE.level(id, text)}, ${offen ? MENUE.sterneVon3(anzahl) : MENUE.gesperrt}`,
       },
       h('span', { class: 'ort-bild' }, ortBild(welt), !offen && symbol('schloss', 'ort-schloss')),
-      sterne && sprite(`hund_${GAST[id]}`, 'ort-gast'),
+      sterne && sprite(`hund_${GAST[id]}${istAlbtraum(id) ? '_blut' : ''}`, 'ort-gast'),
       dran && ronja('sitz', 'ort-ronja'),
       h('span', { class: 'ort-schild' }, id > 0 && h('b', {}, String(id)), text),
       h(
@@ -92,7 +99,8 @@ export function levelauswahl(o: {
     )
     knoten.addEventListener('click', () => {
       if (offen) return o.waehle(id)
-      o.gesperrt(MENUE.zuerst(MENUE.orte[weltVon(profil.unlocked)].name))
+      const zuerst = istAlbtraum(id) ? ALBTRAUM.find((a) => !profil.stars[a])! : profil.unlocked
+      o.gesperrt(MENUE.zuerst(MENUE.orte[weltVon(zuerst)].name))
       knoten.classList.remove('wackelt')
       void knoten.offsetWidth
       knoten.classList.add('wackelt')
@@ -100,56 +108,52 @@ export function levelauswahl(o: {
     return h('li', { style: `--x:${x}%;top:${y}%` }, knoten)
   }
 
-  /** Das Haus ist auf dem Heimweg kein Level, sondern das Ziel. */
-  function daheim([x, y]: readonly [number, number]): HTMLElement {
-    const da = !!profil.stars[LETZTES_LEVEL]
-    return h(
-      'li',
-      { style: `--x:${x}%;top:${y}%` },
-      h(
-        'div',
-        { class: `ort daheim ${da ? '' : 'fern'}` },
-        h('span', { class: 'ort-bild' }, ortBild('haus')),
-        da && ronja('sitz', 'ort-ronja'),
-        h('span', { class: 'ort-schild' }, MENUE.daheim),
-      ),
-    )
+  /** Ist der Weg zwischen den Orten `nr - 1` und `nr` schon begangen? null: Da führt kein Weg durch. */
+  function begangen(seite: Kartenseite, nr: number): boolean | null {
+    if (seite === 'hinweg') return istOffen(profil, WEGE.hinweg[nr]!)
+    if (seite === 'heimweg') return istOffen(profil, WEGE.heimweg[nr - 1]!)
+    const ziel = WEGE.albtraum.slice(0, nr).findLast((id) => id !== null)!
+    return WEGE.albtraum.slice(nr).some((id) => id !== null) ? istOffen(profil, ziel) : null
   }
 
-  function zeige(heimweg: boolean) {
+  function zeige(seite: Kartenseite) {
+    const weg = WEGE[seite]
+    const zurueck = seite !== 'hinweg'
     const teile: HTMLElement[] = []
     for (let nr = 1; nr < ORTE.length; nr++) {
-      const bis = heimweg ? HEIMWEG[nr - 1]! + 1 : nr
-      const begangen = heimweg && bis > LETZTES_LEVEL ? !!profil.stars[LETZTES_LEVEL] : bis <= profil.unlocked
-      teile.push(...spuren(nr, begangen, heimweg))
+      const an = begangen(seite, nr)
+      if (an !== null) teile.push(...spuren(nr, an, zurueck))
     }
-    const orte = heimweg
-      ? [...HEIMWEG.map((id, i) => ort(id, ORTE[i + 1]!)).reverse(), daheim(ORTE[0]!)]
-      : HINWEG.map((id) => ort(id, ORTE[id]!))
-    karte.classList.toggle('nacht', heimweg)
+    const orte = weg.flatMap((id, i) => (id === null ? [] : [ort(id, ORTE[i]!)]))
+    if (zurueck) orte.reverse()
+    karte.classList.toggle('nacht', zurueck)
+    karte.classList.toggle('albtraum', seite === 'albtraum')
     karte.replaceChildren(
-      kartenBild(heimweg, () => zeichnung(LANDSCHAFT)),
+      kartenBild(zurueck, () => zeichnung(LANDSCHAFT)),
       ...teile,
       h('ol', { class: 'orte' }, ...orte),
     )
-    titel.textContent = heimweg ? MENUE.heimweg : MENUE.wohin
-    if (profil.unlocked > DECKEN_LEVEL)
+    titel.textContent = { hinweg: MENUE.wohin, heimweg: MENUE.heimweg, albtraum: MENUE.albtraumWohin }[seite]
+    const nach = (ziel: Kartenseite, zeichen: 'zurueck' | 'weiter', klasse = '') =>
+      knopf(
+        MENUE[ziel],
+        () => {
+          o.gewechselt(ziel)
+          zeige(ziel)
+        },
+        { symbol: zeichen, art: 'haupt', klasse: `klein ${klasse}` },
+      )
+    if (profil.unlocked <= DECKEN_LEVEL) return
+    // Vom Albtraum gibt es keine Spur, bevor er offen ist.
+    if (seite === 'hinweg') wechsel.replaceChildren(nach('heimweg', 'weiter'))
+    else if (seite === 'albtraum') wechsel.replaceChildren(nach('heimweg', 'zurueck'))
+    else
       wechsel.replaceChildren(
-        knopf(
-          heimweg ? MENUE.hinweg : MENUE.heimweg,
-          () => {
-            o.gewechselt(!heimweg)
-            zeige(!heimweg)
-          },
-          {
-            symbol: heimweg ? 'zurueck' : 'weiter',
-            art: 'haupt',
-            klasse: 'klein',
-          },
-        ),
+        nach('hinweg', 'zurueck'),
+        ...(albtraumOffen(profil) ? [nach('albtraum', 'weiter', 'blutig')] : []),
       )
   }
-  zeige(o.heimweg)
+  zeige(o.seite)
 
   const spieler = h(
     'button',

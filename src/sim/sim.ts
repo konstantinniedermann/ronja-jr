@@ -216,7 +216,7 @@ export function step(s: SimState, level: LevelDef, input: Input): SimState {
     n.events.push({ type: 'sturz', x: p.x, y: p.y })
     if (n.hearts > 0) {
       zumCheckpoint(n, level)
-      pruefeBlase(n)
+      pruefeBlase(n, level)
       return n
     }
   } else {
@@ -243,7 +243,7 @@ export function step(s: SimState, level: LevelDef, input: Input): SimState {
 export function continueRun(s: SimState, level: LevelDef): SimState {
   const n: SimState = { ...s, hearts: MAX_HEARTS, helped: true, noHit: false, hugTicks: 0, events: [] }
   zumCheckpoint(n, level)
-  pruefeBlase(n)
+  pruefeBlase(n, level)
   return n
 }
 

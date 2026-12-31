@@ -76,6 +76,22 @@
   --welt: #f0a98c;
   --welt-hell: #f8c4a4;
 }
+[data-welt='haus_morgen'] {
+  --welt: #a9bd97;
+  --welt-hell: #bccda9;
+}
+[data-welt='wald_blut'] {
+  --welt: #5a1216;
+  --welt-hell: #741a1e;
+}
+[data-welt='dorf_blut'] {
+  --welt: #6b1a18;
+  --welt-hell: #862420;
+}
+[data-welt='haus_blut'] {
+  --welt: #3e0b10;
+  --welt-hell: #571318;
+}
 
 *,
 *::before,
@@ -781,11 +797,37 @@ input {
 .karte.nacht .spur.an {
   fill: #ffe27a;
 }
-.ort.daheim {
-  cursor: default;
+/* Der Albtraum ist die Nachtkarte in Blutrot. */
+.karte.albtraum .landschaft {
+  filter: sepia(1) hue-rotate(-50deg) saturate(5) brightness(0.55);
 }
-.ort.daheim.fern .ort-foto {
-  filter: brightness(0.75);
+.karte.albtraum .spur {
+  fill: #e5484f;
+}
+.karte.albtraum .spur.an {
+  fill: #ff9d8a;
+}
+.knopf.blutig {
+  --flaeche: #c8202b;
+  --kante: #8f0a14;
+  color: #fff;
+}
+.decke.blutig {
+  background: #3e0b10;
+  color: #ffe9e4;
+}
+.decke.blutig h2 {
+  color: #ff5a4f;
+}
+.decke.blutig .knopf {
+  color: var(--tinte);
+}
+.decke.ab18 p {
+  max-width: 34rem;
+}
+.leer-rest {
+  width: 8rem;
+  height: 8rem;
 }
 .orte li {
   position: absolute;

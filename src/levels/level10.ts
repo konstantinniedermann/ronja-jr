@@ -1,4 +1,4 @@
-// Garten im Morgengrauen: der Rasensprenger, dazu alles vom Heimweg. Zeichen siehe parser.ts; die Knochen zeichnen den idealen Weg vor.
+// Garten im Morgengrauen: der Rasensprenger, dazu Rasenmäher, Leinen, Seerosen und Liegestühle. Zeichen siehe parser.ts; die Knochen zeichnen den idealen Weg vor.
 import { parseLevel } from './parser'
 
 export const level10 = parseLevel(
@@ -6,6 +6,8 @@ export const level10 = parseLevel(
     id: 10,
     hints: [
       { abschnitt: 1, spalte: 2, textKey: 'sprenger', waitForTap: false },
+      { abschnitt: 4, spalte: 1, textKey: 'rasenmaeher', waitForTap: false },
+      { abschnitt: 4, spalte: 1, textKey: 'rasenmaeher', waitForTap: false },
       { abschnitt: 10, spalte: 4, textKey: 'verfolger', waitForTap: false },
     ],
   },
@@ -66,7 +68,7 @@ export const level10 = parseLevel(
       '########',
       '########',
     ],
-    // 4: Schlitten im Morgentau (ab Spalte 135)
+    // 4: Auf dem Rasenmäher durchs nasse Gras (ab Spalte 135)
     [
       '...................................................',
       '...................................................',
@@ -192,19 +194,19 @@ export const level10 = parseLevel(
       '########',
       '########',
     ],
-    // 13: Glühwürmchen, die letzten (ab Spalte 491)
+    // 13: Liegestühle über den Gräben (ab Spalte 491)
     [
       '........................................',
       '........................................',
       '........................................',
       '........................................',
+      '...........ooo.....ooo..................',
       '........................................',
       '........................................',
       '........................................',
-      '.............oooo......oooo.............',
-      '.....F..................................',
-      '########.....a..a......a..a...##########',
-      '########......................##########',
+      '.........^.......^.............ooo......',
+      '############...#####...#################',
+      '############...#####...#################',
     ],
     // 14: Gerätereihe (ab Spalte 531)
     [

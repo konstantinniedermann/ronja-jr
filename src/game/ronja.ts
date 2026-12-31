@@ -1,12 +1,12 @@
 // Ronja: Bildfolge, Quetschen und Strecken, Schatten, Sturz und Umarmung.
 import type Phaser from 'phaser'
 import { HZ, INVULNERABLE_TICKS, MAX_FALL, SEGEL_TICKS, SIZE, SPIN_TICKS } from '../sim/constants'
-import type { LevelDef, PlayerAnim, SimState } from '../shared/types'
+import { istAlbtraum, type LevelDef, type PlayerAnim, type SimState } from '../shared/types'
 import { EBENE } from './effekte'
 import { ARTEN, FREIE_ARTEN, bildNummer, zeigeBild, type Bildfolge, type Kunst } from './kunst'
 import { leineUnterRonja } from './leine'
 import { flaecheUnter, legeSchatten } from './schatten'
-import { umarmung } from './umarmung'
+import { umarmung, zerrissen } from './umarmung'
 import { FX, F, SEGEL_STUFEN } from './zeichen'
 
 const S = 0.5
@@ -41,8 +41,11 @@ export class RonjaBild {
   private sturz = -1
   private sturzX = 0
   private sturzY = 0
+  /** Im Albtraum zerfetzt: nichts mehr von ihr zu sehen */
+  private zerfetzt = false
   private readonly bogen: Phaser.GameObjects.Image
   private readonly schlitten: Phaser.GameObjects.Image
+  private readonly schlittenFolge: Bildfolge | null = null
 
   constructor(
     szene: Phaser.Scene,
@@ -64,8 +67,7 @@ export class RonjaBild {
       .setDepth(EBENE.ronja - 0.05)
       .setScale(S)
       .setVisible(false)
-    if (level.entities.some((e) => e.kind === 'schlitten'))
-      zeigeBild(this.schlitten, kunst.sprite('schlitten'), 0)
+    if (level.entities.some((e) => e.kind === 'schlitten')) this.schlittenFolge = kunst.sprite('schlitten')
     this.bogen = szene.add.image(0, 0, 'segelbogen', '0').setDepth(EBENE.punkte).setAlpha(0).setVisible(false)
   }
 
@@ -82,9 +84,13 @@ export class RonjaBild {
     this.sturzX = x
     this.sturzY = y
   }
+  verschwinde(): void {
+    this.zerfetzt = true
+  }
   /** Wieder am Checkpoint. */
   zurueck(): void {
     this.sturz = -1
+    this.zerfetzt = false
     this.streckung = this.schwung = this.neigung = 0
   }
 
@@ -97,6 +103,10 @@ export class RonjaBild {
     }
     const p = s.player
     const b = this.bild
+    if (this.zerfetzt) {
+      for (const o of [b, this.bogen, this.schatten, this.glanz, this.schlitten]) o.setVisible(false)
+      return
+    }
     if (this.sturz >= 0) {
       this.sturz += dt
       zeigeBild(b, this.folgen.fall, bildNummer(this.folgen.fall, this.sturz))
@@ -111,11 +121,15 @@ export class RonjaBild {
       return
     }
 
-    const u = umarmung(s, anteil)
+    let u = umarmung(s, anteil)
+    // Reisst es den Menschen am Ziel, sitzt sie allein davor.
+    const allein = istAlbtraum(this.level.id) && u?.phase === 'arme' && zerrissen(u, this.amZiel(p.x))
+    if (allein) u = null
     if (!u || u.phase === 'los') this.ausLuft = false
     else if (u.phase === 'anflug' && this.ueberMensch(s)) this.ausLuft = true
     let pose = p.anim
-    if (u) pose = this.ausLuft || (u.phase === 'los' && u.weg > 0.5) ? 'fall' : 'sprung'
+    if (allein) pose = 'sitz'
+    else if (u) pose = this.ausLuft || (u.phase === 'los' && u.weg > 0.5) ? 'fall' : 'sprung'
     // Im ersten Tick nach der Umarmung meldet die Simulation noch «schmusen».
     else if (pose === 'schmusen') pose = 'lauf'
     // Trägt der Aufwind sie noch hoch, bleiben die Ohren ausgebreitet.
@@ -159,6 +173,7 @@ export class RonjaBild {
     this.schlitten.setVisible(faehrt)
     if (faehrt) {
       const holpert = p.onGround && !this.ruhig ? Math.sin(zeit * 31) * 1.2 : 0
+      zeigeBild(this.schlitten, this.schlittenFolge!, bildNummer(this.schlittenFolge!, zeit))
       this.schlitten.setPosition(x + 4, y + holpert).setRotation(this.neigung)
     }
     b.setPosition(x, y - hoch)

@@ -7,6 +7,7 @@ import { PUNKTE, serienBonus } from '../shared/score'
 import { SPIEL } from '../ui/texte'
 import {
   DECKEN_LEVEL,
+  istAlbtraum,
   ortVon,
   type Input,
   type LevelDef,
@@ -15,6 +16,7 @@ import {
 } from '../shared/types'
 import { berechneAnsicht, type Ansicht } from './ansicht'
 import { Blende, Ladeanzeige } from './blende'
+import { BLUTFARBEN, Blutbad } from './blutbad'
 import { EBENE, Effekte } from './effekte'
 import type { TapInput } from './eingabe'
 import { Hinweisleiste } from './hinweisleiste'
@@ -70,6 +72,8 @@ const ENDE_ZIEL = 1.5
 const ENDE_FINALE = 2.3
 const FINALE_MINDESTENS = 0.5
 const ENDE_LEER = 1
+/** Im Albtraum fliegen die Teile erst zu Ende. */
+const ENDE_LEER_BLUT = 1.7
 /** Countdown nach einer Pause */
 const ANLAUF = 1.05
 const LAENGSTES_BILD = 100
@@ -79,6 +83,7 @@ const RONJA_HOCH = 100
 const NAH_HOCH = 105
 const BUNT = [0xff5d73, 0xffd93d, 0x5ec8f2, 0x7ed36a, 0xc58bf2]
 const GOLD = 0xffd93d
+const GRAS = [0x6fbf3f, 0x8fd65a, 0x4f9a33]
 /** Abstand der Spritzer und Staubwolken unter den Pfoten in Sekunden */
 const SPUR_TAKT = 0.09
 const SPRITZER = { weite: 0.7, g: 800, dauer: 0.45, gross: 0.24, um: 8 }
@@ -124,6 +129,8 @@ export class SpielSzene extends Phaser.Scene {
   private ronja!: RonjaBild
   private huelle!: Rettungsblase
   private fx!: Effekte
+  /** Nur im Albtraum */
+  private blut: Blutbad | null = null
   private hud!: Hud
   private masse!: HudMasse
   private countdown!: Phaser.GameObjects.BitmapText
@@ -198,8 +205,9 @@ export class SpielSzene extends Phaser.Scene {
   private stelleAuf(): void {
     const { level, kunst } = this
     this.fx = new Effekte(this)
+    this.blut = istAlbtraum(level.id) ? new Blutbad(this, level, kunst, this.fx) : null
     this.welt = new Welt(this, level, kunst, this.u.ruhig())
-    this.objekte = new Objekte(this, level, kunst, this.fx, this.u.ruhig(), this.auftrag!.gefunden)
+    this.objekte = new Objekte(this, level, kunst, this.fx, this.u.ruhig(), this.auftrag!.gefunden, this.blut)
     this.ronja = new RonjaBild(this, level, kunst, this.u.ruhig())
     this.huelle = new Rettungsblase(this, this.u.ruhig())
     this.hud = new Hud(this, kunst)
@@ -449,7 +457,14 @@ export class SpielSzene extends Phaser.Scene {
     this.stau.tick(s)
     if (s.status === 'ziel' || s.status === 'leer') {
       this.phase = 'ende'
-      this.rest = s.status === 'leer' ? ENDE_LEER : this.imFinale ? ENDE_FINALE : ENDE_ZIEL
+      this.rest =
+        s.status === 'leer'
+          ? this.blut
+            ? ENDE_LEER_BLUT
+            : ENDE_LEER
+          : this.imFinale
+            ? ENDE_FINALE
+            : ENDE_ZIEL
       this.u.tap.cancelAll()
     } else if (this.phase === 'sturz') {
       // Das Spiel ist schon wieder am Checkpoint; gezeigt wird noch der Sturz.
@@ -459,6 +474,7 @@ export class SpielSzene extends Phaser.Scene {
   }
 
   private melde(e: SimEvent, kette: number): void {
+    if (this.blut) this.zeigeBlut(e, this.blut)
     this.zeigeEreignis(e, kette)
     this.u.cb.onEvent(e)
   }
@@ -482,6 +498,8 @@ export class SpielSzene extends Phaser.Scene {
   }
 
   private feiere(dt: number): void {
+    // Im Albtraum gibt es nichts zu feiern.
+    if (this.blut) return
     this.herzTakt -= dt
     if (this.herzTakt > 0) return
     this.herzTakt = 0.13
@@ -545,14 +563,16 @@ export class SpielSzene extends Phaser.Scene {
         this.sammle('knochen', x, y - 16, hud.zielKnochen, 0.42)
         break
       case 'kissen':
-        fx.streue(F.herz, 7, x, y - 18, { tempo: 220, dauer: 0.7, gross: 0.4, g: 120 })
+        if (!this.blut) fx.streue(F.herz, 7, x, y - 18, { tempo: 220, dauer: 0.7, gross: 0.4, g: 120 })
         fx.streue(F.stern, 7, x, y - 18, { tempo: 260, dauer: 0.6, gross: 0.34, g: 120 })
         fx.zeigePunkte(`+${PUNKTE.kissen}`, x, y - 60, 0xff9fbb, 1.25)
         this.sammle('kissen', x, y - 18, hud.zielKissen(this.neu.pillows - 1), 0.42)
         break
       case 'ko':
-        if (wer) fx.purzelbaum(this.kunst.sprite(`${wer.kind}_ko`), x, y)
-        fx.streue(F.stern, 8, x, y - 40, { tempo: 280, dauer: 0.6, gross: 0.42, g: 300 })
+        if (!this.blut) {
+          if (wer) fx.purzelbaum(this.kunst.sprite(`${wer.kind}_ko`), x, y)
+          fx.streue(F.stern, 8, x, y - 40, { tempo: 280, dauer: 0.6, gross: 0.42, g: 300 })
+        }
         fx.staub(x, y - 24, 4)
         if (kette >= 2)
           fx.zeigePunkte(`${hud.serienText(kette)} +${serienBonus(kette)}`, x, y - 118, GOLD, 1.15, true)
@@ -566,12 +586,13 @@ export class SpielSzene extends Phaser.Scene {
         // In der Rettungsblase kostet es kein Herz: Sie wackelt, sonst erschrickt niemand.
         ronja.blinke(!this.alt.blase)
         if (this.alt.blase) this.huelle.stosse(-0.3)
-        fx.streue(F.stern, 7, e.x + 16, e.y - 30, {
-          tempo: 230,
-          dauer: 0.5,
-          gross: 0.36,
-          farben: [0xffffff, 0xff9a8a],
-        })
+        if (!this.blut)
+          fx.streue(F.stern, 7, e.x + 16, e.y - 30, {
+            tempo: 230,
+            dauer: 0.5,
+            gross: 0.36,
+            farben: [0xffffff, 0xff9a8a],
+          })
         if (!this.alt.blase) this.schreck.setAlpha(0.85)
         this.kam.wackle(this.alt.blase ? 4 : 9)
         this.halt = HALT_TREFFER
@@ -605,6 +626,7 @@ export class SpielSzene extends Phaser.Scene {
             dauer: 0.75,
             gross: 0.4,
             um: 16,
+            farben: this.blut ? BLUTFARBEN : undefined,
           })
         else fx.staub(e.x, oben, 9, -Math.PI / 2, 240)
         this.schreck.setAlpha(0.7)
@@ -645,7 +667,8 @@ export class SpielSzene extends Phaser.Scene {
         break
       case 'schlitten':
         ronja.stosse(0.24)
-        fx.streue(ortVon(this.level.world) === 'berge' ? F.schnee : F.staub, 10, e.x - 20, e.y - 6, {
+        fx.streue(this.fahrtspur.frame, 10, e.x - 20, e.y - 6, {
+          farben: this.fahrtspur.farben,
           winkel: Math.PI + 0.5,
           weite: 1.2,
           tempo: 240,
@@ -708,11 +731,51 @@ export class SpielSzene extends Phaser.Scene {
     }
   }
 
+  /** Was der Schlitten hinter sich aufwirbelt; im Garten ist es ein Rasenmäher. */
+  private get fahrtspur(): { frame: string; farben?: readonly number[] } {
+    const ort = ortVon(this.level.world)
+    if (ort === 'garten') return { frame: F.blatt, farben: GRAS }
+    return { frame: ort === 'berge' ? F.schnee : F.staub }
+  }
+
+  /** Albtraum: Treffer, k.o. und Tod mit Blut und Körperteilen */
+  private zeigeBlut(e: SimEvent, blut: Blutbad): void {
+    const wer = e.id === undefined ? undefined : this.neu.entities.find((x) => x.id === e.id)
+    const x = wer?.x ?? e.x
+    const y = wer?.y ?? e.y
+    switch (e.type) {
+      case 'ko':
+        if (wer) blut.liege(this.kunst.sprite(`${wer.kind}_ko`), x, y)
+        blut.zerfetze(x, y - 34, 4)
+        break
+      case 'treffer':
+        blut.spritze(e.x + 10, e.y - 34, 16)
+        blut.lache(e.x, e.y, 0.8)
+        break
+      case 'kissen':
+        blut.spritze(x, y - 18, 8, 0.6)
+        break
+      case 'sturz':
+        // Von unten schiesst es hoch, wo sie aufschlägt.
+        blut.spritze(e.x, this.nass(e.x) ?? this.kam.y + this.a.hoehe - 12, 26, 1.5)
+        break
+      case 'leer': {
+        const p = this.neu.player
+        if (this.neu.events.some((v) => v.type === 'sturz')) break
+        blut.zerfetze(p.x, p.y - 34, 12, 1.3)
+        this.ronja.verschwinde()
+        this.kam.wackle(14)
+        break
+      }
+    }
+  }
+
   /** Ronja ist in den Armen angekommen. */
   private zeigeKontakt(): void {
     const { fx, hud, neu } = this
     const { x, y } = neu.player
-    fx.streue(F.herz, 9, x, y - 112, { weite: 3.6, tempo: 210, dauer: 0.9, gross: 0.46, g: 60 })
+    if (!this.blut)
+      fx.streue(F.herz, 9, x, y - 112, { weite: 3.6, tempo: 210, dauer: 0.9, gross: 0.46, g: 60 })
     if (neu.entities.some((e) => e.kind === 'ziel' && e.phase === 'aktiv')) {
       this.amZiel = true
       this.seitZiel = 0
@@ -770,6 +833,7 @@ export class SpielSzene extends Phaser.Scene {
     else this.welt.stroemung?.zeichneSpur(0, x, y, this.zeit)
     const { nah } = this
     const oben = kam.y + nah.y + this.masse.anzeige.unten / nah.k
+    this.blut?.bewege(dt)
     this.fx.bewege(dt, { x, oben: y - RONJA_HOCH }, oben)
     this.hud.zeichne(this.danach ?? neu, this.zeit, dt)
     this.hud.weiche(this.stehtVorAnzeige(x, y), dt)
@@ -790,6 +854,16 @@ export class SpielSzene extends Phaser.Scene {
     this.spurTakt -= dt
     if (this.spurTakt > 0) return
     this.spurTakt = SPUR_TAKT
+    if (this.neu.schlittenBis > 0 && player.onGround)
+      this.fx.streue(this.fahrtspur.frame, 2, x - 30, y - 8, {
+        winkel: Math.PI + 0.6,
+        weite: 0.8,
+        tempo: 210,
+        g: 600,
+        dauer: 0.5,
+        gross: 0.3,
+        farben: this.fahrtspur.farben,
+      })
     if (wand) this.fx.staub(x + richtung * 29, y - 44, 1, -Math.PI / 2, 60)
     // Mit dem Strom flach nach hinten, dagegen nach vorn: schneller als Ronja, sonst flögen sie ihr ins Gesicht.
     else if (strom > 0)
