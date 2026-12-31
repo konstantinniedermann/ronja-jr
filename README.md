@@ -1,6 +1,6 @@
 # Ronja J&R: Die geklaute Kuscheldecke
 
-Ein Jump'n'Run fürs Handy: Waschmaschine, Tumbler, Geschirrspüler und Backofen machen sich mit der Kuscheldecke der Hündin Ronja davon. Ronja hinterher! Ein Tutorial und zehn Levels: vom Haus bis in die verschneiten Berge und durch Abend, Gewitter und Nacht wieder heim.
+Ein Jump'n'Run fürs Handy: Waschmaschine, Tumbler, Geschirrspüler und Backofen machen sich mit der Kuscheldecke der Hündin Ronja davon. Ronja hinterher! Ein Tutorial und elf Levels: vom Haus bis in die verschneiten Berge und durch Abend, Gewitter und Nacht wieder heim.
 
 **Spielen:** https://konstantinniedermann.github.io/ronja-jr/
 
@@ -44,7 +44,7 @@ Alle Bilder entstehen aus Skripten in `grafik/` (Blender als Python-Modul), auch
 | Ordner | Inhalt |
 |---|---|
 | `src/sim/` | Spielregeln und Physik, ohne Browser; Spiel, Bot und Tests teilen sie |
-| `src/levels/` | Tutorial, fünf Levels Hinweg, fünf Levels Heimweg |
+| `src/levels/` | Tutorial, fünf Levels Hinweg, sechs Levels Heimweg, drei Levels Spezialwelt (Spec §15) |
 | `src/game/` | Darstellung mit Phaser |
 | `src/ui/` | Menüs, Texte, Bestenliste |
 | `src/gemeinsam/` | Startbildschirm-Anleitung und Spielende, gemeinsam mit [Ronja TD](https://github.com/konstantinniedermann/ronja-td) |

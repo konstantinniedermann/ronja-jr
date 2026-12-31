@@ -1,5 +1,5 @@
 # Stand der Umsetzung
-Umgesetzt und veröffentlicht. Ein Push auf `main` prüft, baut und veröffentlicht.
+Veröffentlicht ist der Stand bis Level 10, die Levels 11 bis 14 warten auf die Freigabe. Ein Push auf `main` prüft, baut und veröffentlicht.
 
 | Task | Stand |
 |---|---|
@@ -17,6 +17,7 @@ Umgesetzt und veröffentlicht. Ein Push auf `main` prüft, baut und veröffentli
 | Ausbau «Ronja lernt dazu» (Spec §13) | fertig: fünf neu gebaute Levels, Fähigkeiten, Rettungsblase, Kissen, Kapitelbilder, zwei Tonschalter |
 | Gemeinsamer Baustein: Startbildschirm-Anleitung, «Das Spiel ist zu Ende» | fertig und veröffentlicht, hier und in ronja-td |
 | «Ronjas Heimweg», Levels 6 bis 10 (Spec §14) | fertig: fünf Levels mit eigenem Einfall, zweite Kartenseite, Kapitelbilder, zweiter Schluss |
+| Daheim und Albtraum, Levels 11 bis 14, Level 10 überarbeitet (Spec §15) | umgesetzt, noch nicht veröffentlicht |
 
 **Nächster Schritt:** auf echten Handys ausprobieren, siehe letzte Zeile der Nachweise.
 
